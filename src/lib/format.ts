@@ -27,14 +27,28 @@ export const CURRENCIES = [
   { code: "AUD", label: "AUD 澳幣", labelEn: "AUD Australian Dollar" }
 ];
 
+// Intl 在 en-US 下會把 TWD 印成 "$"，跟 USD 分不出來（2026-11-30 回報）。
+// 幣別符號自己對照表，不交給 Intl 決定。
+const CURRENCY_SYMBOLS: Record<string, string> = {
+  TWD: "NT$",
+  USD: "$",
+  EUR: "€",
+  JPY: "¥",
+  GBP: "£",
+  CNY: "CN¥",
+  HKD: "HK$",
+  SGD: "S$",
+  AUD: "A$"
+};
+
 export function formatMoney(value: number, currency?: string): string {
   if (!Number.isFinite(value)) return "--";
   const code = currency ?? settings.currency;
-  return new Intl.NumberFormat(settings.locale === "en" ? "en-US" : "zh-TW", {
-    style: "currency",
-    currency: code,
+  const symbol = CURRENCY_SYMBOLS[code] ?? `${code} `;
+  const grouped = new Intl.NumberFormat(settings.locale === "en" ? "en-US" : "zh-TW", {
     maximumFractionDigits: 0
   }).format(Math.max(0, value));
+  return `${symbol}${grouped}`;
 }
 
 export function formatCompactMoney(value: number): string {
