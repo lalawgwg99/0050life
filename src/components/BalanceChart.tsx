@@ -15,7 +15,6 @@ interface BalanceMarker {
 export function BalanceChart({ data, markers = [] }: { data: BalancePoint[]; markers?: BalanceMarker[] }) {
   const { t } = useLocale();
   const gradientId = useId();
-  const glowId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(720);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -92,17 +91,9 @@ export function BalanceChart({ data, markers = [] }: { data: BalancePoint[]; mar
       >
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#10b981" stopOpacity="0.34" />
-            <stop offset="65%" stopColor="#06b6d4" stopOpacity="0.08" />
-            <stop offset="100%" stopColor="#06b6d4" stopOpacity="0" />
+            <stop offset="0%" stopColor="#0B7A4B" stopOpacity="0.12" />
+            <stop offset="100%" stopColor="#0B7A4B" stopOpacity="0" />
           </linearGradient>
-          <filter id={glowId} x="-10%" y="-20%" width="120%" height="140%">
-            <feGaussianBlur stdDeviation="3" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
         </defs>
         <title id="balance-chart-title">{t.chart.title}</title>
         <desc id="balance-chart-desc">{t.chart.desc(t.chart.ageLabel(minAge), formatMoney(data[0]?.assets ?? 0), t.chart.ageLabel(maxAge), formatMoney(data.at(-1)?.assets ?? 0))}</desc>
@@ -118,7 +109,7 @@ export function BalanceChart({ data, markers = [] }: { data: BalancePoint[]; mar
           </text>
         ))}
         {areaPath && <path className="chart-area" d={areaPath} fill={`url(#${gradientId})`} />}
-        <path className="chart-line" d={path} filter={`url(#${glowId})`} />
+        <path className="chart-line" d={path} />
         {markers.filter((marker) => marker.age >= minAge && marker.age <= maxAge).map((marker) => (
           <g key={marker.label}>
             <line className="chart-marker-line" x1={x(marker.age)} x2={x(marker.age)} y1={margin.top} y2={margin.top + innerHeight} />
