@@ -157,6 +157,13 @@ summary:focus-visible {
 .workspace > aside {
   background: #FAFAF8;
   border-right: 1px solid var(--line);
+  /* 左欄跟著捲動結果區走：往下捲時輸入面板留在畫面內，左邊不再空出一大片 */
+  position: sticky;
+  top: 68px;
+  align-self: start;
+  max-height: calc(100vh - 68px);
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 .input-panel { padding: 8px 24px 72px; }
 
@@ -1090,7 +1097,7 @@ details summary svg { width: 14px; height: 14px; color: var(--accent); }
   .workspace { display: block; min-height: calc(100vh - 112px); }
   .workspace > aside, .results-column { display: none; }
   .workspace > aside.mobile-visible, .results-column.mobile-visible { display: block; }
-  .workspace > aside { border-right: 0; }
+  .workspace > aside { border-right: 0; position: static; max-height: none; overflow-y: visible; }
   .input-panel { max-width: 620px; margin: 0 auto; padding: 6px 16px 70px; scroll-margin-top: 128px; }
   .mode-toggle { margin: 14px 16px 0; }
   .quick-calc { padding: 18px 16px 70px; }
