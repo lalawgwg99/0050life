@@ -58,7 +58,7 @@ export function QuickCalc({ quick, onChange, result, calcError, onExpand }: Quic
 
       <div className="field-grid two">
         <Field label={q.currentAge} value={quick.currentAge} onChange={(v) => set({ currentAge: v })} suffix={u.age} min={18} max={100} step={1} />
-        <Field label={q.retirementAge} value={quick.retirementAge} onChange={(v) => set({ retirementAge: v })} suffix={u.age} min={quick.currentAge + 1} max={100} step={1} />
+        <Field label={q.retirementAge} value={quick.retirementAge} onChange={(v) => set({ retirementAge: v })} suffix={u.age} min={Number.isFinite(quick.currentAge) ? quick.currentAge + 1 : 19} max={100} step={1} />
         <Field label={q.savings} value={quick.savings} onChange={(v) => set({ savings: v })} suffix={u.money} min={0} step={10000} />
         <Field label={q.monthlyInvestment} value={quick.monthlyInvestment} onChange={(v) => set({ monthlyInvestment: v })} suffix={`${u.money}/${u.month}`} min={0} step={1000} />
         <Field label={q.monthlySpending} value={quick.monthlySpending} onChange={(v) => set({ monthlySpending: v })} suffix={`${u.money}/${u.month}`} min={0} step={1000} />

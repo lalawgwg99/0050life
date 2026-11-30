@@ -123,13 +123,15 @@ export function InputPanel({ input, errors, onChange, onViewResults }: InputPane
   const useCE = input.profile.calendar === "ce";
   const futureLaborYears = laborInsuranceFutureYears(input);
   const futurePensionYears = laborPensionFutureYears(input);
-  const laborYears = input.laborInsurance.insuredYearsNow + futureLaborYears;
+  const laborYears = input.laborInsurance.enabled === false ? 0 : input.laborInsurance.insuredYearsNow + futureLaborYears;
   const showYears = (years: number) => Number.isInteger(years) ? years.toFixed(0) : years.toFixed(1);
-  const receivesLaborAnnuity = laborYears >= 15 || (
-    input.nationalPension.enabled
-    && input.laborInsurance.claimAge === 65
-    && laborYears > 0
-    && laborYears + input.nationalPension.insuredYears >= 15
+  const receivesLaborAnnuity = input.laborInsurance.enabled !== false && (
+    laborYears >= 15 || (
+      input.nationalPension.enabled
+      && input.laborInsurance.claimAge >= 65
+      && laborYears > 0
+      && laborYears + input.nationalPension.insuredYears >= 15
+    )
   );
   const investmentTotal = input.investment.holdings.reduce((sum, holding) => sum + (Number.isFinite(holding.valueNow) ? holding.valueNow : 0), 0);
   const monthlyInvestmentTotal = input.investment.holdings.reduce((sum, holding) => sum + (Number.isFinite(holding.monthlyContributionToday) ? holding.monthlyContributionToday : 0), 0);
@@ -191,7 +193,7 @@ export function InputPanel({ input, errors, onChange, onViewResults }: InputPane
         <UserRound aria-hidden="true" />
         <div><StepNum stepKey="profile" /><h2>{t.steps.titles[0]}</h2></div>
       </div>
-      <p className="step-why">{ipe.why}</p>
+      <p className="step-why">{ip.why}</p>
       <div className="region-control">
         <span className="region-label">{t.pensionSetup.label}</span>
         <div className="mode-control" role="group" aria-label={t.pensionSetup.label}>
@@ -245,7 +247,7 @@ export function InputPanel({ input, errors, onChange, onViewResults }: InputPane
         <Field label={ip.rentInflation} value={(input.spending.rentInflationRate ?? 0.02) * 100} onChange={(value) => update("spending", "rentInflationRate", value / 100)} suffix={u.percent} step={0.1} hint={ip.rentInflationHint} />
       </div>
       <details>
-        <summary><SlidersHorizontal aria-hidden="true" /> {ipe.moreAssumptions}</summary>
+        <summary><SlidersHorizontal aria-hidden="true" /> {ip.moreAssumptions}</summary>
         <div className="details-body">
           <Field label={ip.inflation} value={input.economy.inflationRate * 100} onChange={(value) => update("economy", "inflationRate", value / 100)} suffix={u.percent} step={0.1} />
           <div className="subsection-label">{ip.medicalSection}</div>

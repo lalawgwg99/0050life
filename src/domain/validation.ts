@@ -103,7 +103,7 @@ export function validateInput(input: PlanningInput, t: Strings = zhTW): InputErr
   if (input.laborInsurance.insuredYearsNow < 0 || laborInsuranceFutureYears(input) < 0 || input.laborInsurance.averageSalaryToday < 0) fail(1, v.laborNegative, t.inputLabor.insuredYearsNow);
   if (input.nationalPension.enabled && (input.nationalPension.insuredYears <= 0 || input.nationalPension.insuredYears > 40)) fail(2, v.nationalYears, t.inputNational.insuredYears);
   if (input.laborPension.balanceNow < 0 || input.laborPension.monthlyWageToday < 0 || input.laborPension.seniorityYearsNow < 0 || laborPensionFutureYears(input) < 0) fail(3, v.pensionNegative, t.inputPension.balanceNow);
-  const annualRates = [input.economy.inflationRate, input.spending.rentInflationRate ?? input.economy.inflationRate, input.laborInsurance.salaryGrowthRate, input.laborPension.wageGrowthRate, input.laborPension.returnRate, input.investment.contributionGrowthRate, input.investment.retirementGrossReturnRate, ...input.investment.holdings.map((holding) => holding.grossReturnRate)];
+  const annualRates = [input.economy.inflationRate, input.spending.rentInflationRate ?? input.economy.inflationRate, input.spending.medicalInflationRate ?? input.economy.inflationRate, input.laborInsurance.salaryGrowthRate, input.laborPension.wageGrowthRate, input.laborPension.returnRate, input.investment.contributionGrowthRate, input.investment.retirementGrossReturnRate, ...input.investment.holdings.map((holding) => holding.grossReturnRate)];
   if (input.partTime.enabled) annualRates.push(input.partTime.growthRate);
   if (annualRates.some((rate) => rate <= -1)) fail(0, v.rateFloor);
   const investmentFees = [input.investment.retirementFeeRate, ...input.investment.holdings.map((holding) => holding.feeRate)];

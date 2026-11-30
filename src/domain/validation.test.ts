@@ -160,6 +160,14 @@ describe("input validation", () => {
     expect(validateInput(input).some((error) => error.message.includes("不能套用延後請領"))).toBe(true);
   });
 
+  it("rejects medical inflation rate at or below -100%", () => {
+    const input: PlanningInput = {
+      ...validInput,
+      spending: { ...validInput.spending, medicalInflationRate: -1 }
+    };
+    expect(validateInput(input).some((error) => error.message.includes("-100%"))).toBe(true);
+  });
+
   it("skips validation for disabled pension modules", () => {
     const input: PlanningInput = {
       ...validInput,

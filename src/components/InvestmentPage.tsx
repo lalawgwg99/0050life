@@ -27,7 +27,7 @@ export function InvestmentPage({ input, onImport }: { input: PlanningInput; onIm
       const suggested = mode === "target" ? applyMonthlyInvestment(holdings, solveMonthlyInvestment(plan, target, it), it) : null;
       return { result, scenarios: [-0.02, 0, 0.02].map(delta => calculateInvestment(plan, delta, it)), suggested, monthly: suggested?.reduce((sum, h) => sum + h.monthlyContributionToday, 0) ?? null };
     } catch (error) { return { error: error instanceof Error ? error.message : it.checkInput }; }
-  }, [holdings, years, inflation, growth, lump, lumpDate, mode, target, withdrawal]);
+  }, [holdings, years, inflation, growth, lump, lumpDate, mode, target, withdrawal, input.asOf.year, input.asOf.month, it]);
   const importHoldings = confirm === "suggested" && !("error" in calculation) ? calculation.suggested ?? holdings : holdings;
   const field = (label: string, value: number, change: (value: number) => void, step = 1000) => <label className="investment-field">{label}<input type="number" value={Number.isFinite(value) ? value : ""} step={step} onChange={e => change(e.target.value === "" ? NaN : Number(e.target.value))} /></label>;
   return <main className="investment-page">
@@ -61,7 +61,7 @@ export function InvestmentPage({ input, onImport }: { input: PlanningInput; onIm
         <h2>{it.scenarioTitle}</h2><div className="investment-scenarios">{calculation.scenarios.map((s, i) => <article key={i}><span>{[it.scenarioLow, it.scenarioBase, it.scenarioHigh][i]}</span><strong>{formatMoney(s.final.today)}</strong>{mode === "draw" && <small>{s.depletedMonth ? it.scenarioDrawShort(s.depletedMonth) : it.scenarioDrawOk}</small>}</article>)}</div>
         <p>{it.scenarioNote}</p>
         <details className="result-details"><summary>{it.splitSummary}</summary><p>{it.splitNote}</p><dl><dt>{it.principal}</dt><dd>{formatMoney(calculation.result.final.principal)}</dd><dt>{it.gain}</dt><dd>{formatMoney(calculation.result.final.gain)}</dd><dt>{it.withdrawn}</dt><dd>{formatMoney(calculation.result.withdrawn)}</dd><dt>{it.finalBalance}</dt><dd>{formatMoney(calculation.result.final.nominal)}</dd></dl><p>{it.splitFormula}</p></details>
-        <details className="result-details"><summary>{it.yearlySummary}</summary><table className="scenario-table"><thead><tr><th>{it.colTime}</th><th>{it.colBalance}</th></tr></thead><tbody>{calculation.result.records.filter(r => r.month % 12 === 0 || r.month === plan.months).map(r => <tr key={r.month}><td>{it.yearRow(r.month / 12)}</td><td>{formatMoney(r.today)}</td></tr>)}</tbody></table></details>
+        <details className="result-details"><summary>{it.yearlySummary}</summary><table className="scenario-table"><thead><tr><th>{it.colTime}</th><th>{it.colBalance}</th></tr></thead><tbody>{calculation.result.records.filter(r => r.month % 12 === 0 || r.month === plan.months).map(r => <tr key={r.month}><td>{it.yearRow(Number((r.month / 12).toFixed(1)))}</td><td>{formatMoney(r.today)}</td></tr>)}</tbody></table></details>
         <section className="investment-handoff"><h2>{it.handoffTitle}</h2><p>{it.handoffNote}</p>
           {calculation.suggested && <button type="button" onClick={() => setConfirm("suggested")}>{it.importSuggested(formatMoney(calculation.monthly!))}</button>}
           <button type="button" onClick={() => setConfirm("current")}>{mode === "target" ? it.importCurrent(formatMoney(holdings.reduce((sum, h) => sum + h.monthlyContributionToday, 0))) : it.importPlan}</button>

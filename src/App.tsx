@@ -40,55 +40,60 @@ type LegacyInvestment = Partial<PlanningInput["investment"]> & {
   feeRate?: number;
 };
 
+function mergeWithDefaultInput(raw: PlanningInput): PlanningInput {
+  const oldInvestment = (raw.investment ?? {}) as LegacyInvestment;
+  const defaultHolding = defaultInput.investment.holdings[0];
+  const holdings = Array.isArray(oldInvestment.holdings)
+    ? oldInvestment.holdings
+    : [{
+      ...defaultHolding,
+      valueNow: oldInvestment.assetsNow ?? defaultHolding.valueNow,
+      monthlyContributionToday: oldInvestment.monthlyContributionToday ?? defaultHolding.monthlyContributionToday,
+      grossReturnRate: oldInvestment.grossReturnRate ?? defaultHolding.grossReturnRate,
+      feeRate: oldInvestment.feeRate ?? defaultHolding.feeRate
+    }];
+  // v3 曾用 profile.region（taiwan/other）一次開關三個年金；v4 改為各自獨立開關
+  const wasOtherRegion = (raw.profile as { region?: string } | undefined)?.region === "other";
+  const savedLabor = raw.laborInsurance as { enabled?: boolean } | undefined;
+  const savedPension = raw.laborPension as { enabled?: boolean } | undefined;
+  return {
+    ...raw,
+    asOf: defaultInput.asOf,
+    profile: { ...defaultInput.profile, ...(raw.profile as Partial<PlanningInput["profile"]>) },
+    spending: { ...defaultInput.spending, ...raw.spending },
+    economy: { ...defaultInput.economy, ...raw.economy },
+    partTime: { ...defaultInput.partTime, ...raw.partTime },
+    nationalPension: { ...defaultInput.nationalPension, ...raw.nationalPension },
+    laborInsurance: {
+      ...defaultInput.laborInsurance,
+      ...raw.laborInsurance,
+      enabled: savedLabor?.enabled ?? !wasOtherRegion,
+      futureYearsMode: raw.laborInsurance?.futureYearsMode ?? "custom"
+    },
+    laborPension: {
+      ...defaultInput.laborPension,
+      ...raw.laborPension,
+      enabled: savedPension?.enabled ?? !wasOtherRegion,
+      futureYearsMode: raw.laborPension?.futureYearsMode ?? "custom",
+      mode: raw.laborPension?.mode ?? defaultInput.laborPension.mode,
+      lumpReinvestRate: raw.laborPension?.lumpReinvestRate ?? defaultInput.laborPension.lumpReinvestRate
+    },
+    investment: {
+      ...defaultInput.investment,
+      ...oldInvestment,
+      holdings,
+      withdrawalRule: { enabled: oldInvestment.withdrawalRule?.enabled ?? defaultInput.investment.withdrawalRule!.enabled, annualRate: oldInvestment.withdrawalRule?.annualRate ?? defaultInput.investment.withdrawalRule!.annualRate },
+      stockPledge: { enabled: oldInvestment.stockPledge?.enabled ?? defaultInput.investment.stockPledge!.enabled, loanToValue: oldInvestment.stockPledge?.loanToValue ?? defaultInput.investment.stockPledge!.loanToValue, annualInterestRate: oldInvestment.stockPledge?.annualInterestRate ?? defaultInput.investment.stockPledge!.annualInterestRate, maintenanceRate: oldInvestment.stockPledge?.maintenanceRate && oldInvestment.stockPledge.maintenanceRate < 1 ? oldInvestment.stockPledge.maintenanceRate * 10 : oldInvestment.stockPledge?.maintenanceRate ?? defaultInput.investment.stockPledge!.maintenanceRate },
+      assetAllocation: { ...defaultInput.investment.assetAllocation!, ...oldInvestment.assetAllocation }
+    }
+  };
+}
+
 function loadSavedInput(): PlanningInput {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null") as { version?: number; input?: PlanningInput } | null;
     if ((saved?.version === 1 || saved?.version === 2 || saved?.version === 3 || saved?.version === 4) && saved.input) {
-      const oldInvestment = saved.input.investment as LegacyInvestment;
-      const defaultHolding = defaultInput.investment.holdings[0];
-      const holdings = Array.isArray(oldInvestment.holdings)
-        ? oldInvestment.holdings
-        : [{
-          ...defaultHolding,
-          valueNow: oldInvestment.assetsNow ?? defaultHolding.valueNow,
-          monthlyContributionToday: oldInvestment.monthlyContributionToday ?? defaultHolding.monthlyContributionToday,
-          grossReturnRate: oldInvestment.grossReturnRate ?? defaultHolding.grossReturnRate,
-          feeRate: oldInvestment.feeRate ?? defaultHolding.feeRate
-        }];
-      // v3 曾用 profile.region（taiwan/other）一次開關三個年金；v4 改為各自獨立開關
-      const wasOtherRegion = (saved.input.profile as { region?: string } | undefined)?.region === "other";
-      const savedLabor = saved.input.laborInsurance as { enabled?: boolean } | undefined;
-      const savedPension = saved.input.laborPension as { enabled?: boolean } | undefined;
-      return {
-        ...saved.input,
-        asOf: defaultInput.asOf,
-        profile: { ...defaultInput.profile, ...(saved.input.profile as Partial<PlanningInput["profile"]>) },
-        spending: { ...defaultInput.spending, ...saved.input.spending },
-        partTime: { ...defaultInput.partTime, ...saved.input.partTime },
-        nationalPension: { ...defaultInput.nationalPension, ...saved.input.nationalPension },
-        laborInsurance: {
-          ...defaultInput.laborInsurance,
-          ...saved.input.laborInsurance,
-          enabled: savedLabor?.enabled ?? !wasOtherRegion,
-          futureYearsMode: saved.input.laborInsurance.futureYearsMode ?? "custom"
-        },
-        laborPension: {
-          ...defaultInput.laborPension,
-          ...saved.input.laborPension,
-          enabled: savedPension?.enabled ?? !wasOtherRegion,
-          futureYearsMode: saved.input.laborPension.futureYearsMode ?? "custom",
-          mode: saved.input.laborPension.mode ?? defaultInput.laborPension.mode,
-          lumpReinvestRate: saved.input.laborPension.lumpReinvestRate ?? defaultInput.laborPension.lumpReinvestRate
-        },
-        investment: {
-          ...defaultInput.investment,
-          ...oldInvestment,
-          holdings,
-          withdrawalRule: { enabled: oldInvestment.withdrawalRule?.enabled ?? defaultInput.investment.withdrawalRule!.enabled, annualRate: oldInvestment.withdrawalRule?.annualRate ?? defaultInput.investment.withdrawalRule!.annualRate },
-          stockPledge: { enabled: oldInvestment.stockPledge?.enabled ?? defaultInput.investment.stockPledge!.enabled, loanToValue: oldInvestment.stockPledge?.loanToValue ?? defaultInput.investment.stockPledge!.loanToValue, annualInterestRate: oldInvestment.stockPledge?.annualInterestRate ?? defaultInput.investment.stockPledge!.annualInterestRate, maintenanceRate: oldInvestment.stockPledge?.maintenanceRate && oldInvestment.stockPledge.maintenanceRate < 1 ? oldInvestment.stockPledge.maintenanceRate * 10 : oldInvestment.stockPledge?.maintenanceRate ?? defaultInput.investment.stockPledge!.maintenanceRate },
-          assetAllocation: { ...defaultInput.investment.assetAllocation!, ...oldInvestment.assetAllocation }
-        }
-      };
+      return mergeWithDefaultInput(saved.input);
     }
   } catch {
     // Broken browser storage should never prevent the calculator from opening.
@@ -181,9 +186,13 @@ export default function App() {
           window.alert(t.app.importError);
           return;
         }
-        setInput({ ...defaultInput, ...parsed.input });
-        if (parsed.quick) {
+        const merged = mergeWithDefaultInput(parsed.input);
+        setInput(merged);
+        if (parsed.quick && isQuickInputComplete(parsed.quick)) {
+          setQuickInput(parsed.quick);
           try { localStorage.setItem(QUICK_STORAGE_KEY, JSON.stringify(parsed.quick)); } catch { /* 忽略 */ }
+        } else {
+          setQuickInput(quickInputFromPlanning(merged));
         }
       } catch {
         window.alert(t.app.importError);
@@ -202,6 +211,12 @@ export default function App() {
     setInput(defaultInput);
     setQuickInput(quickInputFromPlanning(defaultInput));
     setComparison(null);
+  };
+  const handlePlanChange = (nextInput: PlanningInput) => {
+    setInput(nextInput);
+    if (inputMode === "quick") {
+      setQuickInput(quickInputFromPlanning(nextInput));
+    }
   };
   const expandQuick = () => {
     // 把 6 個數字帶入完整表單（承諾寫在展開按鈕下方說明），再切到完整模式
@@ -225,10 +240,6 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <div className="move-banner" role="note">
-        <span>{t.app.movedNote}</span>
-        <a href="https://taicalc.com/nestegg">{t.app.movedCta}</a>
-      </div>
       <header className="app-header">
         <a className="brand" href="/" aria-label={t.app.brandHomeLabel}>
           <span><ChartNoAxesCombined aria-hidden="true" /></span>
@@ -254,7 +265,7 @@ export default function App() {
         setInput({ ...input, investment: { ...input.investment, holdings, contributionGrowthRate } });
         window.location.hash = "retirement";
         showMobileView("inputs");
-      }} /> : page === "income" ? <IncomeTool input={input} /> : page === "cashflow" ? <CashflowTool input={input} /> : <>
+      }} /> : page === "income" ? <IncomeTool input={effectiveInput} /> : page === "cashflow" ? <CashflowTool input={effectiveInput} /> : <>
       <div className="mobile-tabs" role="tablist" aria-label={t.app.mobileTabsLabel}>
         <button type="button" role="tab" aria-selected={mobileView === "inputs"} className={mobileView === "inputs" ? "active" : ""} onClick={() => showMobileView("inputs")}><SlidersHorizontal aria-hidden="true" />{t.app.mobileTabInputs}</button>
         <button type="button" role="tab" aria-selected={mobileView === "results"} className={mobileView === "results" ? "active" : ""} onClick={() => showMobileView("results")}><ChartNoAxesCombined aria-hidden="true" />{t.app.mobileTabResults}</button>
@@ -286,8 +297,8 @@ export default function App() {
           ) : calculation && "error" in calculation ? (
             <div className="empty-state" role="alert"><EmptyIcon /><h1>{t.empty.calcFailedTitle}</h1><p>{calculation.error}</p></div>
           ) : calculation && "result" in calculation ? (
-            <ResultsPanel result={calculation.result} scenarios={calculation.scenarios} onChange={setInput}
-              comparison={<PlanComparison current={calculation.result} saved={comparison} onSave={() => setComparison(calculation.result)} onRestore={() => comparison && setInput(comparison.input)} onClear={() => setComparison(null)} />} />
+            <ResultsPanel result={calculation.result} scenarios={calculation.scenarios} onChange={handlePlanChange}
+              comparison={<PlanComparison current={calculation.result} saved={comparison} onSave={() => setComparison(calculation.result)} onRestore={() => comparison && handlePlanChange(comparison.input)} onClear={() => setComparison(null)} />} />
           ) : null}
         </div>
       </main>

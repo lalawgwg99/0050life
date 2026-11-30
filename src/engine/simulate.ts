@@ -46,7 +46,7 @@ export function simulateRetirement(
     const laborInsuranceNominal = laborInsurance.events.get(month) ?? 0;
     const nationalPensionNominal = nationalPension.events.get(month) ?? 0;
     const laborPensionEventNominal = laborPension.events.get(month) ?? 0;
-    const isLumpPension = input.laborPension.mode === "lump";
+    const isLumpPension = input.laborPension.enabled !== false && input.laborPension.mode === "lump";
     const lumpReinvestNominal = isLumpPension ? laborPensionEventNominal * (input.laborPension.lumpReinvestRate ?? 1) : 0;
     const lumpCashNominal = isLumpPension ? laborPensionEventNominal - lumpReinvestNominal : 0;
     if (isLumpPension && laborPensionEventNominal > 0) {
@@ -65,7 +65,10 @@ export function simulateRetirement(
       const originalNonStock = Math.max(0.0001, mix.bondRate + mix.cashRate);
       const bondRate = nonStock * mix.bondRate / originalNonStock;
       const cashRate = nonStock * mix.cashRate / originalNonStock;
-      normalMonthlyReturn = effectiveMonthlyRate(netAnnualReturn(stockRate * 0.07 + bondRate * 0.03 + cashRate * 0.015, input.investment.retirementFeeRate));
+      const baseMixReturn = mix.stockRate * 0.07 + mix.bondRate * 0.03 + mix.cashRate * 0.015;
+      const currentMixReturn = stockRate * 0.07 + bondRate * 0.03 + cashRate * 0.015;
+      const adjustedGross = Math.max(-0.99, input.investment.retirementGrossReturnRate + (currentMixReturn - baseMixReturn));
+      normalMonthlyReturn = effectiveMonthlyRate(netAnnualReturn(adjustedGross, input.investment.retirementFeeRate));
     }
     const appliedMonthlyReturn = monthlyReturnPath?.(monthIndex, normalMonthlyReturn) ?? normalMonthlyReturn;
     const portfolioReturnNominal = portfolio * appliedMonthlyReturn;

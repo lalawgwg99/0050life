@@ -280,4 +280,16 @@ describe("integrated monthly projection", () => {
     const result = projectPlan(makeInput());
     expect(runMonteCarlo(result, 30, 50)).toEqual(runMonteCarlo(result, 30, 50));
   });
+
+  it("preserves scenario return differences when glide path is enabled", () => {
+    const input = makeInput({
+      investment: {
+        retirementGrossReturnRate: 0.05,
+        assetAllocation: { stockRate: 0.6, bondRate: 0.35, cashRate: 0.05, glidePathEnabled: true, targetStockRate: 0.3 }
+      }
+    });
+    const scenarios = projectScenarios(input);
+    expect(scenarios[0].result.endingPortfolioReal).toBeLessThan(scenarios[1].result.endingPortfolioReal);
+    expect(scenarios[1].result.endingPortfolioReal).toBeLessThan(scenarios[2].result.endingPortfolioReal);
+  });
 });

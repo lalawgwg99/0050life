@@ -163,7 +163,7 @@ export function ResultsPanel({ result, scenarios, onChange, comparison }: Result
           const lumpToday = toToday(result.lumpPensionAmountAtRetirement, retirementMonth);
           const base = r.metricAssetsOwn(formatMoney(projectedToday));
           if (lumpToday > 0) return `${base} ${r.metricAssetsLump(formatMoney(lumpToday))}`;
-          if (input.laborPension.mode === "lump") return `${base}${r.metricAssetsLumpNote(formatMoney(lumpAmountToday), input.laborPension.claimAge)}`;
+          if (pensionOn && input.laborPension.mode === "lump" && lumpAmountToday > 0) return `${base}${r.metricAssetsLumpNote(formatMoney(lumpAmountToday), input.laborPension.claimAge)}`;
           return base;
         })()}</small></article>
         <article className="metric-card"><span>{r.metricRequired}</span><strong>{formatMoney(requiredToday)}</strong></article>
@@ -177,7 +177,7 @@ export function ResultsPanel({ result, scenarios, onChange, comparison }: Result
         <div className="cashflow-grid">
           <article className="cashflow-card"><span>{r.monthlyExpense}</span><strong>{formatMoney(retirementExpenseToday)}</strong><small>{retirementRentToday > 0 ? r.monthlyExpenseRent(formatMoney(retirementRentToday)) : ""}{r.monthlyExpenseNote}</small></article>
           <article className="cashflow-card"><span>{r.monthlyIncome}</span><strong>{formatMoney(recurringIncomeToday)}</strong><small>{r.monthlyIncomeNote}</small></article>
-          <article className="cashflow-card covered"><span>{r.monthlyGap}</span><strong>{monthlyCashflowGapToday > 0 ? formatMoney(monthlyCashflowGapToday) : "$0"}</strong><small>{monthlyCashflowGapToday > 0 ? r.monthlyGapNote : r.monthlyGapCovered}</small></article>
+          <article className="cashflow-card covered"><span>{r.monthlyGap}</span><strong>{monthlyCashflowGapToday > 0 ? formatMoney(monthlyCashflowGapToday) : formatMoney(0)}</strong><small>{monthlyCashflowGapToday > 0 ? r.monthlyGapNote : r.monthlyGapCovered}</small></article>
         </div>
         <p className="section-footnote">{r.lumpFootnote}</p>
       </section>

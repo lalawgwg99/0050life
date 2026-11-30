@@ -1,4 +1,4 @@
-import { effectiveMonthlyRate, growthFactor } from "../domain/rates";
+import { growthFactor } from "../domain/rates";
 import { birthSerial, fromSerial, monthAtAge, toSerial } from "../domain/time";
 import type { LaborInsuranceProjection, PlanningInput } from "../domain/types";
 import { laborInsuranceFutureYears } from "../domain/coverage";
@@ -63,8 +63,6 @@ export function projectLaborInsurance(input: PlanningInput, endMonth: number): L
       events.set(month, currentBenefit);
     }
   }
-
-  effectiveMonthlyRate(input.economy.inflationRate);
 
   return {
     eligibleForAnnuity,
