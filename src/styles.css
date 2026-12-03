@@ -45,6 +45,7 @@
 html {
   background: var(--bg-canvas);
   scroll-behavior: smooth;
+  scroll-padding-top: 76px;
 }
 body {
   margin: 0;
@@ -1098,6 +1099,7 @@ details summary svg { width: 14px; height: 14px; color: var(--cyan-bright); }
 }
 
 @media (max-width: 820px) {
+  html { scroll-padding-top: 124px; }
   .app-header { height: 60px; padding: 0 14px; }
   .brand > span { width: 34px; height: 34px; }
   .brand small { display: none; }
