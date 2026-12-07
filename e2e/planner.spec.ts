@@ -85,7 +85,7 @@ test("offers a clear choice for reinvesting a lump-sum labor pension", async ({ 
 
 test("adds separate investments and offers a simple retirement allocation", async ({ page }) => {
   await gotoStep(page, "自己的投資");
-  await expect(page.locator(".brand-note")).toContainText("0050 Life");
+  await expect(page.locator(".brand-note")).toContainText("NestEgg");
   await page.getByRole("button", { name: "新增一筆投資" }).click();
   await page.getByLabel("第 2 筆投資名稱").fill("006208");
   await page.getByLabel("目前市值").nth(1).fill("300000");

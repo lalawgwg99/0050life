@@ -3,9 +3,12 @@ import { defaultInput } from "../defaults";
 import { projectPlan } from "../engine/project";
 import { validateInput } from "./validation";
 import {
+  importQuickToFull,
   isQuickInputComplete,
   quickInputFromPlanning,
   quickInputToPlanning,
+  quickWarnings,
+  validateQuickInput,
   type QuickInput
 } from "./quick-calc";
 
@@ -35,7 +38,7 @@ describe("quickInputToPlanning", () => {
     const mapped = quickInputToPlanning(validQuick, defaultInput, "快算投資");
     const thisYear = new Date().getFullYear();
     expect(mapped.profile.birthYearROC).toBe(thisYear - 35 - 1911);
-    expect(mapped.profile.birthMonth).toBe(1);
+    expect(mapped.profile.birthMonth).toBe(new Date().getMonth() + 1);
     expect(mapped.profile.retirementAge).toBe(65);
     expect(mapped.investment.holdings).toHaveLength(1);
     const holding = mapped.investment.holdings[0];
@@ -71,6 +74,46 @@ describe("quickInputToPlanning", () => {
     const mapped = quickInputToPlanning(validQuick, defaultInput, "x");
     expect(mapped.profile.currency).toBe(defaultInput.profile.currency);
     expect(mapped.economy.inflationRate).toBe(defaultInput.economy.inflationRate);
+  });
+});
+
+describe("validateQuickInput", () => {
+  it("合法輸入無錯誤", () => {
+    expect(validateQuickInput(validQuick)).toEqual([]);
+  });
+
+  it("退休年齡小於等於目前年齡要報錯，不默默改值（稽核 P1）", () => {
+    const issues = validateQuickInput({ ...validQuick, currentAge: 50, retirementAge: 40 });
+    expect(issues).toContainEqual({ field: "retirementAge", code: "retirementOrder" });
+  });
+
+  it("負儲蓄、年齡 200、報酬 1000% 都要報錯", () => {
+    expect(validateQuickInput({ ...validQuick, savings: -5000 })).toContainEqual({ field: "savings", code: "negative" });
+    expect(validateQuickInput({ ...validQuick, currentAge: 200 })).toContainEqual({ field: "currentAge", code: "ageRange" });
+    expect(validateQuickInput({ ...validQuick, returnRatePercent: 1000 })).toContainEqual({ field: "returnRatePercent", code: "returnRange" });
+  });
+
+  it("空白欄位報 needNumber", () => {
+    expect(validateQuickInput({ ...validQuick, savings: Number.NaN })).toContainEqual({ field: "savings", code: "needNumber" });
+  });
+
+  it("報酬過高只警告不擋計算", () => {
+    expect(quickWarnings({ ...validQuick, returnRatePercent: 100 })).toEqual(["returnHigh"]);
+    expect(quickWarnings({ ...validQuick, returnRatePercent: -5 })).toEqual(["returnNegative"]);
+    expect(quickWarnings(validQuick)).toEqual([]);
+  });
+});
+
+describe("importQuickToFull", () => {
+  it("帶入時保留房租與年金設定，總花費不變（稽核問題 13）", () => {
+    const base = {
+      ...defaultInput,
+      spending: { ...defaultInput.spending, monthlyToday: 35_000, rentMonthlyToday: 15_000 }
+    };
+    const imported = importQuickToFull({ ...validQuick, monthlySpending: 50_000 }, base, "x");
+    expect(imported.spending.rentMonthlyToday).toBe(15_000);
+    expect(imported.spending.monthlyToday).toBe(35_000);
+    expect(imported.laborInsurance.enabled).toBe(base.laborInsurance.enabled);
   });
 });
 

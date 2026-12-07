@@ -1,4 +1,4 @@
-# 0050life Retirement Countdown — Chrome Extension (v1)
+# NestEgg Retirement Countdown — Chrome Extension (v1)
 
 Every new tab shows **the age your money runs out** and how close the plan is
 to fully funded. Free tier, no account, data stays in the browser.

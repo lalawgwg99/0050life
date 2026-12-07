@@ -12,6 +12,8 @@ interface FieldProps {
   max?: number;
   step?: number;
   hint?: ReactNode;
+  /** 驗證錯誤訊息（顯示在欄位下方並標紅）；未傳時欄位自己偵測非數字輸入 */
+  error?: string;
 }
 
 function roundToStep(value: number, step: number): number {
@@ -21,7 +23,7 @@ function roundToStep(value: number, step: number): number {
   return Number(rounded.toFixed(decimals));
 }
 
-export function Field({ label, value, onChange, suffix, min, max, step = 1, hint }: FieldProps) {
+export function Field({ label, value, onChange, suffix, min, max, step = 1, hint, error }: FieldProps) {
   const { t, locale } = useLocale();
   const decimals = step < 1 ? Math.max(0, Math.ceil(-Math.log10(step))) : 0;
   const formatDisplay = (next: number): string => {
@@ -45,8 +47,11 @@ export function Field({ label, value, onChange, suffix, min, max, step = 1, hint
     const base = Number.isFinite(value) ? value : (min ?? 0);
     onChange(clamp(roundToStep(base + direction * step, step)));
   };
+  // 打了字母等非數字字元時直接講明，不可以默默清空讓使用者猜（稽核問題 3）
+  const hasInvalidChars = editing && /[^\d.,，\s-]/.test(draft);
+  const shownError = error ?? (hasInvalidChars ? t.common.invalidNumber : undefined);
   return (
-    <label className="field">
+    <label className={`field${shownError ? " field-error" : ""}`}>
       <span className="field-label">{label}</span>
       <span className="field-control has-stepper">
         <button type="button" className="stepper-button" onClick={(event) => { event.preventDefault(); nudge(-1); }} aria-label={t.common.stepDown(label)} tabIndex={-1}><Minus aria-hidden="true" /></button>
@@ -69,7 +74,9 @@ export function Field({ label, value, onChange, suffix, min, max, step = 1, hint
         <button type="button" className="stepper-button" onClick={(event) => { event.preventDefault(); nudge(1); }} aria-label={t.common.stepUp(label)} tabIndex={-1}><Plus aria-hidden="true" /></button>
         {suffix && <span className="field-suffix">{suffix}</span>}
       </span>
-      {hint && <span className="field-hint">{hint}</span>}
+      {shownError
+        ? <span className="field-error-text" role="alert">{shownError}</span>
+        : hint && <span className="field-hint">{hint}</span>}
     </label>
   );
 }

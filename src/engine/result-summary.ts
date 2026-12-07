@@ -6,7 +6,7 @@ import type { ProjectionResult } from "../domain/types";
 export function summarizeResult(result: ProjectionResult) {
   const { input } = result;
   const retirement = monthAtAge(birthSerial(input.profile.birthYearROC, input.profile.birthMonth), input.profile.retirementAge);
-  const months = retirement - toSerial(input.asOf.year, input.asOf.month);
+  const months = Math.max(0, retirement - toSerial(input.asOf.year, input.asOf.month));
   const today = (amount: number) => realValue(amount, input.economy.inflationRate, months);
   const available = today(result.projectedRetirementAssetsAtRetirement);
   const target = today(result.requiredRetirementAssetsAtRetirement);

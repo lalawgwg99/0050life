@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, BriefcaseBusiness, Check, Landmark, PiggyBank, Plus, ShieldCheck, SlidersHorizontal, Trash2, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, BriefcaseBusiness, Check, CircleAlert, Landmark, PiggyBank, Plus, ShieldCheck, SlidersHorizontal, Trash2, UserRound } from "lucide-react";
 import type { PlanningInput, RetirementAllocation } from "../domain/types";
 import type { InputError } from "../domain/validation";
 import { laborInsuranceFutureYears, laborPensionFutureYears } from "../domain/coverage";
@@ -224,6 +224,7 @@ export function InputPanel({ input, errors, onChange, onViewResults }: InputPane
             {CURRENCIES.map((c) => <option key={c.code} value={c.code}>{locale === "en" ? c.labelEn : c.label}</option>)}
           </select>
         </label>
+        {(input.profile.currency ?? "TWD") !== "TWD" && <p className="field-hint">{t.pensionSetup.currencyNote}</p>}
       </div>
       <div className="field-grid two">
         <div className="birth-year-field">
@@ -232,9 +233,9 @@ export function InputPanel({ input, errors, onChange, onViewResults }: InputPane
             <button type="button" className={useCE ? "active" : ""} onClick={() => update("profile", "calendar", "ce")}>{t.pensionSetup.calendarCE}</button>
           </div>
           {useCE ? (
-            <Field label={t.pensionSetup.birthYearCE} value={input.profile.birthYearROC + 1911} onChange={(value) => update("profile", "birthYearROC", Math.round(value - 1911))} suffix={u.year} min={1941} max={2021} />
+            <Field label={t.pensionSetup.birthYearCE} value={input.profile.birthYearROC + 1911} onChange={(value) => update("profile", "birthYearROC", Math.round(value - 1911))} suffix={t.pensionSetup.calendarCE} min={1941} max={2021} />
           ) : (
-            <Field label={t.pensionSetup.birthYearROC} value={input.profile.birthYearROC} onChange={(value) => update("profile", "birthYearROC", value)} suffix={u.year} min={30} max={110} />
+            <Field label={t.pensionSetup.birthYearROC} value={input.profile.birthYearROC} onChange={(value) => update("profile", "birthYearROC", value)} suffix={t.pensionSetup.calendarROC} min={30} max={110} />
           )}
         </div>
         <Field label={ip.birthMonth} value={input.profile.birthMonth} onChange={(value) => update("profile", "birthMonth", value)} suffix={u.month} min={1} max={12} />
@@ -249,7 +250,7 @@ export function InputPanel({ input, errors, onChange, onViewResults }: InputPane
       <details>
         <summary><SlidersHorizontal aria-hidden="true" /> {ip.moreAssumptions}</summary>
         <div className="details-body">
-          <Field label={ip.inflation} value={input.economy.inflationRate * 100} onChange={(value) => update("economy", "inflationRate", value / 100)} suffix={u.percent} step={0.1} />
+          <Field label={ip.inflation} value={input.economy.inflationRate * 100} onChange={(value) => update("economy", "inflationRate", value / 100)} suffix={u.percent} step={0.1} hint={ip.inflationHint} />
           <div className="subsection-label">{ip.medicalSection}</div>
           <div className="field-grid two">
             <Field label={ip.medicalMonthly} value={input.spending.medicalMonthlyToday ?? 0} onChange={(value) => update("spending", "medicalMonthlyToday", value)} suffix={u.money} step={500} hint={ip.medicalMonthlyHint} />
@@ -297,7 +298,7 @@ export function InputPanel({ input, errors, onChange, onViewResults }: InputPane
         <span>{il.untilRetirement}</span>
       </label>
       {input.laborInsurance.futureYearsMode === "until-retirement"
-        ? <div className="auto-value">{ic.autoPrefix}<strong>{ic.autoYears(showYears(futureLaborYears))}</strong></div>
+        ? <div className="auto-value">{ic.autoPrefix}<strong>{ic.autoYears(showYears(futureLaborYears))}</strong>{ic.autoTotal(showYears(input.laborInsurance.insuredYearsNow + futureLaborYears))}</div>
         : <Field label={il.futureYears} value={input.laborInsurance.insuredYearsFuture} onChange={(value) => update("laborInsurance", "insuredYearsFuture", value)} suffix={u.year} step={0.1} hint={il.futureYearsHint} />}
       <details>
         <summary><SlidersHorizontal aria-hidden="true" /> {il.moreAssumptions}</summary>
@@ -382,7 +383,7 @@ export function InputPanel({ input, errors, onChange, onViewResults }: InputPane
         <span>{ipe.untilRetirement}</span>
       </label>
       {input.laborPension.futureYearsMode === "until-retirement"
-        ? <div className="auto-value">{ic.autoPrefix}<strong>{ic.autoYears(showYears(futurePensionYears))}</strong></div>
+        ? <div className="auto-value">{ic.autoPrefix}<strong>{ic.autoYears(showYears(futurePensionYears))}</strong>{ic.autoTotal(showYears(input.laborPension.seniorityYearsNow + futurePensionYears))}</div>
         : <Field label={ipe.futureYears} value={input.laborPension.seniorityYearsFuture} onChange={(value) => update("laborPension", "seniorityYearsFuture", value)} suffix={u.year} step={0.1} hint={ipe.futureYearsHint} />}
       <details>
         <summary><SlidersHorizontal aria-hidden="true" /> {ipe.moreAssumptions}</summary>
@@ -412,8 +413,8 @@ export function InputPanel({ input, errors, onChange, onViewResults }: InputPane
               <button type="button" className="remove-holding" onClick={() => removeHolding(holding.id)} aria-label={iv.removeHoldingAria(holding.name || iv.removeHoldingFallback(index + 1))} title={iv.removeTitle}><Trash2 aria-hidden="true" /></button>
             </div>
             <div className="field-grid two">
-              <Field label={iv.valueNow} value={holding.valueNow} onChange={(value) => updateHolding(holding.id, "valueNow", value)} suffix={u.money} step={10_000} />
-              <Field label={iv.monthly} value={holding.monthlyContributionToday} onChange={(value) => updateHolding(holding.id, "monthlyContributionToday", value)} suffix={u.money} step={1000} />
+              <Field label={iv.valueNow} value={holding.valueNow} onChange={(value) => updateHolding(holding.id, "valueNow", value)} suffix={u.money} step={10_000} hint={iv.valueNowHint} />
+              <Field label={iv.monthly} value={holding.monthlyContributionToday} onChange={(value) => updateHolding(holding.id, "monthlyContributionToday", value)} suffix={u.money} step={1000} hint={iv.monthlyHint} />
             </div>
             <details className="holding-assumptions">
               <summary>{iv.assumptionsSummary((holding.grossReturnRate * 100).toFixed(1), (holding.feeRate * 100).toFixed(2))}</summary>
@@ -504,7 +505,9 @@ export function InputPanel({ input, errors, onChange, onViewResults }: InputPane
       <nav className="step-nav" aria-label={t.steps.label}>
         {steps.map((item, index) => {
           const Icon = item.icon;
-          const state = index === activeStep ? "active" : index < activeStep ? "done" : "";
+          const originalStep = stepIds.indexOf(item.id);
+          const hasError = errors.some((error) => error.step === originalStep);
+          const state = index === activeStep ? "active" : hasError ? "error" : index < activeStep ? "done" : "";
           return (
             <button
               key={item.id}
@@ -513,7 +516,7 @@ export function InputPanel({ input, errors, onChange, onViewResults }: InputPane
               aria-current={index === activeStep ? "step" : undefined}
               onClick={() => goToStep(index)}
             >
-              <span className="step-nav-marker">{index < activeStep ? <Check aria-hidden="true" /> : <Icon aria-hidden="true" />}</span>
+              <span className="step-nav-marker">{hasError ? <CircleAlert aria-hidden="true" /> : index < activeStep ? <Check aria-hidden="true" /> : <Icon aria-hidden="true" />}</span>
               <span className="step-nav-text"><small>{item.step}</small><strong>{item.title}</strong></span>
             </button>
           );
@@ -531,7 +534,11 @@ export function InputPanel({ input, errors, onChange, onViewResults }: InputPane
           </button>
         )}
         {activeStep < steps.length - 1 ? (
-          <button type="button" className="step-button primary" onClick={() => goToStep(activeStep + 1)}>
+          <button type="button" className="step-button primary" onClick={() => {
+            const firstError = errors.find((error) => error.step === stepIds.indexOf(steps[activeStep].id));
+            if (firstError) jumpToError(firstError);
+            else goToStep(activeStep + 1);
+          }}>
             {t.steps.nextPrefix}{steps[activeStep + 1].title}<ArrowRight aria-hidden="true" />
           </button>
         ) : (

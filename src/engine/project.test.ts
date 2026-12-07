@@ -251,7 +251,7 @@ describe("integrated monthly projection", () => {
 
   it("keeps taiwan pension modules when enabled (overseas taiwanese case)", () => {
     const input = makeInput({
-      profile: { retirementAge: 65, longevityAge: 90, calendar: "ce", currency: "USD" },
+      profile: { birthYearROC: 60, retirementAge: 65, longevityAge: 90, calendar: "ce", currency: "USD" },
       economy: { inflationRate: 0 },
       spending: { monthlyToday: 30_000 },
       laborInsurance: { enabled: true, insuredYearsNow: 30, insuredYearsFuture: 0, futureYearsMode: "custom", averageSalaryToday: 45_800, claimAge: 65 },

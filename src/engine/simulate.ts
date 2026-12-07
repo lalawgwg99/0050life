@@ -1,5 +1,5 @@
 import { effectiveMonthlyRate, growthFactor, netAnnualReturn, realValue } from "../domain/rates";
-import { ageAtMonth, birthSerial, monthAtAge, toSerial } from "../domain/time";
+import { ageAtMonth, birthSerial, effectiveRetirementMonth, monthAtAge, toSerial } from "../domain/time";
 import type { LaborInsuranceProjection, LaborPensionProjection, MonthlyRecord, NationalPensionProjection, PlanningInput } from "../domain/types";
 
 export interface RetirementSimulationResult {
@@ -19,7 +19,7 @@ export function simulateRetirement(
 ): RetirementSimulationResult {
   const asOf = toSerial(input.asOf.year, input.asOf.month);
   const birth = birthSerial(input.profile.birthYearROC, input.profile.birthMonth);
-  const retirementMonth = monthAtAge(birth, input.profile.retirementAge);
+  const retirementMonth = effectiveRetirementMonth(birth, input.profile.retirementAge, asOf);
   const endMonth = monthAtAge(birth, input.profile.longevityAge);
   const baseAnnualReturn = netAnnualReturn(
     input.investment.retirementGrossReturnRate,

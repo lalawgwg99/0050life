@@ -9,7 +9,7 @@ export function projectLaborPension(input: PlanningInput, endMonth: number): Lab
   const asOf = toSerial(input.asOf.year, input.asOf.month);
   const birth = birthSerial(input.profile.birthYearROC, input.profile.birthMonth);
   const retirementMonth = monthAtAge(birth, input.profile.retirementAge);
-  const claimMonth = monthAtAge(birth, input.laborPension.claimAge);
+  const claimMonth = Math.max(monthAtAge(birth, input.laborPension.claimAge), asOf);
   const fundMonthlyRate = effectiveMonthlyRate(input.laborPension.returnRate);
   const actuarialMonthlyRate = effectiveMonthlyRate(rules.actuarialAnnualRate);
   const futureYears = laborPensionFutureYears(input);

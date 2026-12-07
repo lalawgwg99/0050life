@@ -1,4 +1,4 @@
-# Privacy Policy — 0050life Retirement Countdown
+# Privacy Policy — NestEgg Retirement Countdown
 
 Effective: 2026-10-07
 

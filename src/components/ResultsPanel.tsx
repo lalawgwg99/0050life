@@ -62,9 +62,14 @@ export function ResultsPanel({ result, scenarios, onChange, comparison }: Result
   const depletedRecord = result.depletedMonth === null ? null : result.records.find((record) => record.month === result.depletedMonth) ?? null;
   // 五國研究共同結論：「錢幾歲用完」是第一指標，放首屏
   const depletedAge = depletedRecord ? depletedRecord.age : result.depletedMonth === null ? null : ageAtMonth(birth, result.depletedMonth);
-  const chartData = result.records
-    .filter((_, index) => index % 12 === 0 || index === result.records.length - 1)
-    .map((record) => ({ age: Number(record.age.toFixed(1)), assets: Math.round(toToday(record.totalRetirementAssetsNominal, record.month)) }));
+  // 圖表起點用退休當下的金額（跟上方卡片同一個數字），之後每年年底一個點，
+  // 不會出現卡片與圖表差一個月的落差（稽核 P2）
+  const chartData = [
+    { age: input.profile.retirementAge, assets: Math.round(summary.available) },
+    ...result.records
+      .filter((_, index) => index % 12 === 11 || index === result.records.length - 1)
+      .map((record) => ({ age: Number(record.age.toFixed(1)), assets: Math.round(toToday(record.totalRetirementAssetsNominal, record.month)) }))
+  ];
   const laborOn = input.laborInsurance.enabled !== false;
   const pensionOn = input.laborPension.enabled !== false;
   const chartMarkers = [
@@ -82,6 +87,8 @@ export function ResultsPanel({ result, scenarios, onChange, comparison }: Result
   const partTimeStartNominal = input.partTime.monthlyToday * growthFactor(input.partTime.growthRate, partTimeStartMonth - asOf);
   const partTimeValue = toToday(partTimeStartNominal, partTimeStartMonth);
   const statusGood = summary.meetsPlan;
+  // 只比目標多一點點時不要用同等肯定的語氣（稽核問題 11）
+  const marginal = statusGood && summary.target > 0 && summary.surplus < summary.target * 0.02;
   const includedIncome: string[] = [];
   if (laborOn) includedIncome.push(r.incomeLabor);
   if (result.nationalPension.enabled) includedIncome.push(r.incomeNational);
@@ -149,12 +156,12 @@ export function ResultsPanel({ result, scenarios, onChange, comparison }: Result
       <section className="result-overview">
         <div className="overview-copy">
           <span className="eyebrow">{r.eyebrow}</span>
-          <h1>{statusGood ? r.h1Good(input.profile.longevityAge) : depletedAge !== null ? r.h1Depleted(depletedAge.toFixed(0)) : r.h1Gap(formatCompactMoney(gapToday))}</h1>
+          <h1>{marginal ? r.h1GoodMarginal(input.profile.longevityAge) : statusGood ? r.h1Good(input.profile.longevityAge) : depletedAge !== null ? r.h1Depleted(depletedAge.toFixed(0)) : r.h1Gap(formatCompactMoney(gapToday))}</h1>
           <p>{r.overviewSub(input.profile.retirementAge, input.profile.longevityAge, yearsToRetirement.toFixed(1), !statusGood ? r.gapSuffix(formatCompactMoney(gapToday)) : "")}</p>
         </div>
         <div className={`status-mark ${statusGood ? "good" : "attention"}`}>
           {statusGood ? <Check aria-hidden="true" /> : <CircleAlert aria-hidden="true" />}
-          <span>{statusGood ? r.statusGood : r.statusBad}</span>
+          <span>{marginal ? r.statusMarginal : statusGood ? r.statusGood : r.statusBad}</span>
         </div>
       </section>
 
@@ -170,7 +177,7 @@ export function ResultsPanel({ result, scenarios, onChange, comparison }: Result
         <article className="metric-card"><span>{statusGood ? r.metricOver : r.metricShort}</span><strong>{formatMoney(statusGood ? summary.surplus : gapToday)}</strong></article>
       </div>
 
-      <p className="result-caution">{statusGood ? r.cautionGood : r.cautionBad} <a href="#retirement-stress">{r.cautionLink}</a></p>
+      <p className="result-caution">{marginal ? r.cautionMarginal : statusGood ? r.cautionGood : r.cautionBad} <a href="#retirement-stress">{r.cautionLink}</a></p>
 
       <section className="result-section cashflow-section">
         <div className="result-heading"><div><span>{r.monthlyEyebrow}</span><h2>{r.monthlyTitle}</h2></div><small>{r.monthlyNote}</small></div>
@@ -198,10 +205,12 @@ export function ResultsPanel({ result, scenarios, onChange, comparison }: Result
               <div><strong>{r.actionSave(formatMoney(roundedExtraMonthly))}</strong><p>{r.actionSaveNote}</p></div>
               <button type="button" onClick={applyExtraMonthly}>{r.actionApply} <ArrowRight aria-hidden="true" /></button>
             </article>
-            {result.depletedMonth !== null && <article className="action-item">
+            {result.depletedMonth !== null && (roundedAffordableSpending > 0 ? <article className="action-item">
               <div><strong>{r.actionSpend(formatMoney(roundedAffordableSpending))}</strong><p>{r.actionSpendNote}</p></div>
               <button type="button" onClick={applyAffordableSpending}>{r.actionApply} <ArrowRight aria-hidden="true" /></button>
-            </article>}
+            </article> : <article className="action-item">
+              <div><strong>{r.actionSpendZero}</strong><p>{r.actionSpendZeroNote}</p></div>
+            </article>)}
           </div>
           <p className="action-plan-footnote">{r.actionFootnote}</p>
         </section>
@@ -250,7 +259,7 @@ export function ResultsPanel({ result, scenarios, onChange, comparison }: Result
         <div className="professional-grid">
           <article><strong>{r.mcTitle}</strong><b>{formatPercent(monteCarlo.successRate, 0)}</b><span>{r.mcDetail(monteCarlo.trials, Math.round(monteCarlo.successRate * monteCarlo.trials))}</span><small>{r.mcNote}</small></article>
           <article><strong>{r.taxTitle}</strong><b>{r.taxAmount(formatMoney(firstMonthTaxToday))}</b><span>{r.taxNote}</span><small>{r.taxFootnote}</small></article>
-          <article><strong>{r.breakevenTitle}</strong><b>{pensionBreakevenAge ? r.breakevenYes(pensionBreakevenAge.toFixed(1)) : r.breakevenNo}</b><span>{r.breakevenNote}</span><small>{r.breakevenFootnote}</small></article>
+          {pensionOn && <article><strong>{r.breakevenTitle}</strong><b>{pensionBreakevenAge ? r.breakevenYes(pensionBreakevenAge.toFixed(1)) : r.breakevenNo}</b><span>{r.breakevenNote}</span><small>{r.breakevenFootnote}</small></article>}
         </div>
         <div className="historical-range"><strong>{r.rangeTitle}</strong><span>{r.rangeNote}</span></div>
       </section>

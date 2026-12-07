@@ -4,6 +4,7 @@ import { applyMonthlyInvestment, calculateInvestment, solveMonthlyInvestment } f
 import { formatMoney } from "../lib/format";
 import { toSerial } from "../domain/time";
 import { useLocale } from "../i18n";
+import { Field } from "./Field";
 
 export function InvestmentPage({ input, onImport }: { input: PlanningInput; onImport: (holdings: PlanningInput["investment"]["holdings"], growth: number) => void }) {
   const { t } = useLocale();
@@ -29,7 +30,7 @@ export function InvestmentPage({ input, onImport }: { input: PlanningInput; onIm
     } catch (error) { return { error: error instanceof Error ? error.message : it.checkInput }; }
   }, [holdings, years, inflation, growth, lump, lumpDate, mode, target, withdrawal, input.asOf.year, input.asOf.month, it]);
   const importHoldings = confirm === "suggested" && !("error" in calculation) ? calculation.suggested ?? holdings : holdings;
-  const field = (label: string, value: number, change: (value: number) => void, step = 1000) => <label className="investment-field">{label}<input type="number" value={Number.isFinite(value) ? value : ""} step={step} onChange={e => change(e.target.value === "" ? NaN : Number(e.target.value))} /></label>;
+  const field = (label: string, value: number, change: (value: number) => void, step = 1000) => <Field label={label} value={value} onChange={change} step={step} />;
   return <main className="investment-page">
     <header><span className="eyebrow">{it.eyebrow}</span><h1>{it.title}</h1><p>{it.intro}</p></header>
     <div className="investment-modes" role="group" aria-label={it.modesLabel}>{[["grow", it.modeGrow], ["target", it.modeTarget], ["draw", it.modeDraw]].map(([key, name]) => <button key={key} type="button" aria-pressed={mode === key} onClick={() => setMode(key)}>{name}</button>)}</div>

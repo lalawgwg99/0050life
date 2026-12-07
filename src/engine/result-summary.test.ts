@@ -23,7 +23,7 @@ describe("consistent asset comparisons", () => {
     expect(estimateAdditionalMonthlyInvestment(result.input, result)).toBe(0);
     const html = renderToStaticMarkup(createElement(ResultsPanel, { result, scenarios: [], onChange: () => {} }));
     expect(html).toContain("超過目標</span><strong>NT$611");
-    expect(html).toContain("退休時可運用資產</span><strong>NT$5,350,505");
+    expect(html).toContain("退休時你會有的錢</span><strong>NT$5,350,505");
     expect(html).not.toContain("退休準備還差");
     expect(html).not.toContain('aria-label="改善建議"');
   });

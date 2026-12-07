@@ -1,4 +1,4 @@
-import { birthSerial, monthAtAge } from "../domain/time";
+import { birthSerial, effectiveRetirementMonth, monthAtAge, toSerial } from "../domain/time";
 import type { PlanningInput, ProjectionResult, ScenarioResult } from "../domain/types";
 import { zhTW, type Strings } from "../i18n/zh-TW";
 import { validateInput } from "../domain/validation";
@@ -31,7 +31,7 @@ function solveRequiredInvestment(
   return high;
 }
 
-export function projectPlan(input: PlanningInput, options?: { retirementReturnPath?: (monthIndex: number, normalMonthlyReturn: number) => number }, w: Strings["project"]["warnings"] = zhTW.project.warnings): ProjectionResult {
+export function projectPlan(input: PlanningInput, options?: { retirementReturnPath?: (monthIndex: number, normalMonthlyReturn: number) => number }, w: Strings["project"]["warnings"] = zhTW.project.warnings, solveError: string = zhTW.project.solveError): ProjectionResult {
   const errors = validateInput(input);
   if (errors.length > 0) throw new Error(errors.join("\n"));
 
@@ -45,13 +45,13 @@ export function projectPlan(input: PlanningInput, options?: { retirementReturnPa
   const laborPension = projectLaborPension(input_, endMonth);
   const investmentHoldings = projectInvestmentHoldingsAtRetirement(input_);
   const projectedInvestmentAtRetirement = investmentHoldings.reduce((sum, holding) => sum + holding.projectedValueNominal, 0);
-  const lumpPensionAmountAtRetirement = input_.laborPension.mode === "lump" && laborPension.claimMonth === monthAtAge(birth, input_.profile.retirementAge)
+  const lumpPensionAmountAtRetirement = input_.laborPension.mode === "lump" && laborPension.claimMonth <= effectiveRetirementMonth(birth, input_.profile.retirementAge, toSerial(input_.asOf.year, input_.asOf.month))
     ? laborPension.balanceAtClaim
     : 0;
   const lumpPensionReinvestedAtRetirement = lumpPensionAmountAtRetirement * (input_.laborPension.lumpReinvestRate ?? 1);
   const lumpPensionCashAtRetirement = lumpPensionAmountAtRetirement - lumpPensionReinvestedAtRetirement;
   const projectedRetirementAssetsAtRetirement = projectedInvestmentAtRetirement + lumpPensionAmountAtRetirement;
-  const requiredInvestmentAtRetirement = solveRequiredInvestment(input_, laborInsurance, nationalPension, laborPension);
+  const requiredInvestmentAtRetirement = solveRequiredInvestment(input_, laborInsurance, nationalPension, laborPension, solveError);
   const requiredRetirementAssetsAtRetirement = requiredInvestmentAtRetirement + lumpPensionAmountAtRetirement;
   const simulation = simulateRetirement(input_, laborInsurance, nationalPension, laborPension, projectedInvestmentAtRetirement, options?.retirementReturnPath);
   const investmentGapAtRetirement = Math.max(0, requiredRetirementAssetsAtRetirement - projectedRetirementAssetsAtRetirement);

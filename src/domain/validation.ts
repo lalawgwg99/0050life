@@ -1,7 +1,7 @@
 import type { PlanningInput } from "./types";
 import { zhTW, type Strings } from "../i18n/zh-TW";
 import { laborInsuranceNormalAge, TAIWAN_RULES_2026 } from "../rules/taiwan-2026";
-import { birthSerial, monthAtAge, toSerial } from "./time";
+import { birthSerial, toSerial } from "./time";
 import { laborInsuranceFutureYears, laborPensionFutureYears, yearsUntilRetirement } from "./coverage";
 
 export interface InputError {
@@ -57,10 +57,10 @@ export function validateInput(input: PlanningInput, t: Strings = zhTW): InputErr
   input.investment.holdings.forEach((holding, index) => {
     const name = holding.name.trim() || t.inputInvest.removeHoldingFallback(index + 1);
     values.push(
-      [holding.valueNow, `${name}${t.inputInvest.valueNow}`, 4, t.inputInvest.valueNow, holding.id],
-      [holding.monthlyContributionToday, `${name}${t.inputInvest.monthly}`, 4, t.inputInvest.monthly, holding.id],
-      [holding.grossReturnRate, `${name}${L.investReturn}`, 4, t.inputInvest.grossReturn, holding.id],
-      [holding.feeRate, `${name}${L.investFee}`, 4, t.inputInvest.fee, holding.id]
+      [holding.valueNow, `${name} ${t.inputInvest.valueNow}`, 4, t.inputInvest.valueNow, holding.id],
+      [holding.monthlyContributionToday, `${name} ${t.inputInvest.monthly}`, 4, t.inputInvest.monthly, holding.id],
+      [holding.grossReturnRate, `${name} ${t.inputInvest.grossReturn}`, 4, t.inputInvest.grossReturn, holding.id],
+      [holding.feeRate, `${name} ${t.inputInvest.fee}`, 4, t.inputInvest.fee, holding.id]
     );
   });
   if (input.partTime.enabled) {
@@ -96,16 +96,42 @@ export function validateInput(input: PlanningInput, t: Strings = zhTW): InputErr
   if (input.spending.longTermCareEnabled && (input.spending.longTermCareStartAge ?? 80) > input.profile.longevityAge) fail(0, v.ltcAfterLongevity, t.inputProfile.longTermCareStartAge);
   input.investment.holdings.forEach((holding, index) => {
     const name = holding.name.trim() || t.inputInvest.removeHoldingFallback(index + 1);
-    if (holding.valueNow < 0) fail(4, v.negative(`${name}${t.inputInvest.valueNow}`), t.inputInvest.valueNow, holding.id);
-    if (holding.monthlyContributionToday < 0) fail(4, v.negative(`${name}${t.inputInvest.monthly}`), t.inputInvest.monthly, holding.id);
+    if (holding.valueNow < 0) fail(4, v.negative(`${name} ${t.inputInvest.valueNow}`), t.inputInvest.valueNow, holding.id);
+    if (holding.monthlyContributionToday < 0) fail(4, v.negative(`${name} ${t.inputInvest.monthly}`), t.inputInvest.monthly, holding.id);
   });
   if (input.partTime.enabled && input.partTime.monthlyToday < 0) fail(0, v.negative(L.partTimeMonthly), t.inputProfile.partTimeMonthly);
   if (input.laborInsurance.insuredYearsNow < 0 || laborInsuranceFutureYears(input) < 0 || input.laborInsurance.averageSalaryToday < 0) fail(1, v.laborNegative, t.inputLabor.insuredYearsNow);
+  // 不可能的年資要攔下（稽核問題 6：50 歲填年資 100 年被接受）
+  const birthForAge = birthSerial(input.profile.birthYearROC, input.profile.birthMonth);
+  const currentAgeYears = Math.floor((toSerial(input.asOf.year, input.asOf.month) - birthForAge) / 12);
+  const maxPossibleYears = Math.max(0, currentAgeYears - 14);
+  if (input.laborInsurance.insuredYearsNow > maxPossibleYears) fail(1, v.laborYearsTooMany(currentAgeYears), t.inputLabor.insuredYearsNow);
+  if (input.laborInsurance.insuredYearsNow > 0 && input.laborInsurance.averageSalaryToday <= 0) fail(1, v.laborSalaryZero, t.inputLabor.averageSalary);
+  if (input.laborPension.seniorityYearsNow > maxPossibleYears) fail(3, v.pensionYearsTooMany(currentAgeYears), t.inputPension.seniorityNow);
+  if (laborPensionFutureYears(input) > 0 && input.laborPension.monthlyWageToday <= 0) fail(3, v.pensionWageZero, t.inputPension.monthlyWage);
   if (input.nationalPension.enabled && (input.nationalPension.insuredYears <= 0 || input.nationalPension.insuredYears > 40)) fail(2, v.nationalYears, t.inputNational.insuredYears);
   if (input.laborPension.balanceNow < 0 || input.laborPension.monthlyWageToday < 0 || input.laborPension.seniorityYearsNow < 0 || laborPensionFutureYears(input) < 0) fail(3, v.pensionNegative, t.inputPension.balanceNow);
-  const annualRates = [input.economy.inflationRate, input.spending.rentInflationRate ?? input.economy.inflationRate, input.spending.medicalInflationRate ?? input.economy.inflationRate, input.laborInsurance.salaryGrowthRate, input.laborPension.wageGrowthRate, input.laborPension.returnRate, input.investment.contributionGrowthRate, input.investment.retirementGrossReturnRate, ...input.investment.holdings.map((holding) => holding.grossReturnRate)];
-  if (input.partTime.enabled) annualRates.push(input.partTime.growthRate);
-  if (annualRates.some((rate) => rate <= -1)) fail(0, v.rateFloor);
+  // 每個百分比欄位給合理範圍並指出是哪一欄（稽核問題 7：房租漲幅 100% 讓計算整頁失敗）
+  const rateChecks: Array<[number, string, number, number, number, string]> = [
+    [input.economy.inflationRate, L.inflation, -0.05, 0.2, 0, t.inputProfile.inflation],
+    [input.spending.rentInflationRate ?? input.economy.inflationRate, L.rentGrowth, -0.1, 0.2, 0, t.inputProfile.rentInflation],
+    [input.spending.medicalInflationRate ?? input.economy.inflationRate, L.medicalGrowth, -0.1, 0.3, 0, t.inputProfile.medicalInflation],
+    [input.laborInsurance.salaryGrowthRate, L.laborSalaryGrowth, -0.1, 0.2, 1, t.inputLabor.salaryGrowth],
+    [input.laborPension.wageGrowthRate, L.pensionWageGrowth, -0.1, 0.2, 3, t.inputPension.wageGrowth],
+    [input.laborPension.returnRate, L.pensionReturn, -0.2, 0.3, 3, t.inputPension.returnRate],
+    [input.investment.contributionGrowthRate, L.investContribGrowth, -0.1, 0.2, 4, t.inputInvest.contributionGrowth],
+    [input.investment.retirementGrossReturnRate, L.investReturn, -0.5, 1, 4, t.inputInvest.customReturn]
+  ];
+  if (input.partTime.enabled) rateChecks.push([input.partTime.growthRate, L.partTimeGrowth, -0.1, 0.2, 0, t.inputProfile.partTimeGrowth]);
+  for (const [rate, label, min, max, step, field] of rateChecks) {
+    if (rate < min || rate > max) fail(step, v.rateRange(label, Math.round(min * 100), Math.round(max * 100)), field);
+  }
+  for (const holding of input.investment.holdings) {
+    if (holding.grossReturnRate < -0.5 || holding.grossReturnRate > 1) {
+      const name = holding.name.trim() || t.inputInvest.removeHoldingFallback(1);
+      fail(4, v.rateRange(`${name} ${t.inputInvest.grossReturn}`, -50, 100), t.inputInvest.grossReturn, holding.id);
+    }
+  }
   const investmentFees = [input.investment.retirementFeeRate, ...input.investment.holdings.map((holding) => holding.feeRate)];
   if (investmentFees.some((fee) => fee < 0 || fee >= 1)) fail(4, v.feeRange, t.inputInvest.fee);
   if (input.laborPension.employerRate < 0 || input.laborPension.employerRate > 1) fail(3, v.employerRange, t.inputPension.employerRate);
@@ -130,8 +156,9 @@ export function validateInput(input: PlanningInput, t: Strings = zhTW): InputErr
 
   const birth = birthSerial(input.profile.birthYearROC, input.profile.birthMonth);
   const asOf = toSerial(input.asOf.year, input.asOf.month);
-  const retirement = monthAtAge(birth, input.profile.retirementAge);
-  if (retirement < asOf) fail(0, v.retirementBeforeAsOf, t.inputProfile.retirementAge);
+  // 「現在就退休」可以算（退休年齡＝目前年齡）；只有小於目前年齡才報錯（稽核問題 8）
+  const currentAgeAtAsOf = Math.floor((asOf - birth) / 12);
+  if (input.profile.retirementAge < currentAgeAtAsOf) fail(0, v.retirementBeforeAsOf, t.inputProfile.retirementAge);
 
   const yearsToRetirement = yearsUntilRetirement(input);
   if (laborInsuranceFutureYears(input) > yearsToRetirement + 1 / 12) fail(1, v.futureLaborYears, t.inputLabor.futureYears);

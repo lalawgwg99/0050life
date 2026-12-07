@@ -31,7 +31,7 @@ export const CURRENCIES = [
 // 幣別符號自己對照表，不交給 Intl 決定。
 const CURRENCY_SYMBOLS: Record<string, string> = {
   TWD: "NT$",
-  USD: "$",
+  USD: "US$",
   EUR: "€",
   JPY: "¥",
   GBP: "£",

@@ -32,7 +32,7 @@ export function BalanceChart({ data, markers = [] }: { data: BalancePoint[]; mar
   const areaPath = data.length > 0
     ? `${path} L${x(data[data.length - 1].age).toFixed(2)},${(margin.top + innerHeight).toFixed(2)} L${x(data[0].age).toFixed(2)},${(margin.top + innerHeight).toFixed(2)} Z`
     : "";
-  const yTicks = [0, 0.25, 0.5, 0.75, 1].map((ratio) => ratio * maxAssets);
+  const yTicks = maxAssets <= 1 ? [0] : [0, 0.25, 0.5, 0.75, 1].map((ratio) => ratio * maxAssets);
   const xTicks = useMemo(() => {
     const count = width < 500 ? 4 : 6;
     return Array.from({ length: count }, (_, index) => minAge + ((maxAge - minAge) * index) / (count - 1));

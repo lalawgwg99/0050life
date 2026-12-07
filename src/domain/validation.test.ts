@@ -78,7 +78,7 @@ describe("input validation", () => {
     };
     expect(validateInput(invalid).map((error) => error.message)).toEqual([
       "出生月份需要填入數字。",
-      "0050每月投入需要填入數字。"
+      "0050 每月投入需要填入數字。"
     ]);
   });
 
@@ -94,7 +94,7 @@ describe("input validation", () => {
       }
     };
     const errors = validateInput(invalid);
-    const missing = errors.find((error) => error.message === "台積電每月投入需要填入數字。");
+    const missing = errors.find((error) => error.message === "台積電 每月投入需要填入數字。");
     expect(missing?.field).toBe("每月投入");
     expect(missing?.holdingId).toBe("second");
     expect(missing?.step).toBe(4);
@@ -109,7 +109,7 @@ describe("input validation", () => {
         ]
       }
     };
-    const negativeError = validateInput(negative).find((error) => error.message === "台積電目前市值不可為負數。");
+    const negativeError = validateInput(negative).find((error) => error.message === "台積電 目前市值不可為負數。");
     expect(negativeError?.holdingId).toBe("second");
   });
 
@@ -165,7 +165,36 @@ describe("input validation", () => {
       ...validInput,
       spending: { ...validInput.spending, medicalInflationRate: -1 }
     };
-    expect(validateInput(input).some((error) => error.message.includes("-100%"))).toBe(true);
+    expect(validateInput(input).some((error) => error.field === "醫療費每年增加")).toBe(true);
+  });
+
+  it("rejects impossible insured years and out-of-range growth rates (2026-12-07 audit)", () => {
+    const tooManyYears: PlanningInput = {
+      ...validInput,
+      laborInsurance: { ...validInput.laborInsurance, insuredYearsNow: 100 }
+    };
+    expect(validateInput(tooManyYears).some((error) => error.field === "目前勞保年資")).toBe(true);
+
+    const rentGrowth: PlanningInput = {
+      ...validInput,
+      spending: { ...validInput.spending, rentMonthlyToday: 10_000, rentInflationRate: 1 }
+    };
+    expect(validateInput(rentGrowth).some((error) => error.field === "房租每年上漲")).toBe(true);
+
+    const salaryZero: PlanningInput = {
+      ...validInput,
+      laborInsurance: { ...validInput.laborInsurance, insuredYearsNow: 20, averageSalaryToday: 0 }
+    };
+    expect(validateInput(salaryZero).some((error) => error.field === "最高 60 個月平均投保薪資")).toBe(true);
+  });
+
+  it("allows retiring at the current age (retire now)", () => {
+    const now: PlanningInput = {
+      ...validInput,
+      profile: { ...validInput.profile, birthYearROC: 65, birthMonth: 3, retirementAge: 50, longevityAge: 90 }
+    };
+    const errors = validateInput(now);
+    expect(errors.some((error) => error.field === "想幾歲退休")).toBe(false);
   });
 
   it("skips validation for disabled pension modules", () => {

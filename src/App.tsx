@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { BookOpen, ChartNoAxesCombined, Download, Printer, RotateCcw, SlidersHorizontal, Upload } from "lucide-react";
 import { InputPanel } from "./components/InputPanel";
 import { QuickCalc } from "./components/QuickCalc";
-import { isQuickInputComplete, quickInputFromPlanning, quickInputToPlanning, type QuickInput } from "./domain/quick-calc";
+import { importQuickToFull, isQuickInputComplete, quickInputFromPlanning, quickInputToPlanning, validateQuickInput, type QuickInput } from "./domain/quick-calc";
 import { ResultsPanel } from "./components/ResultsPanel";
 import { PlanComparison } from "./components/PlanComparison";
 import { InvestmentPage } from "./components/InvestmentPage";
@@ -121,8 +121,10 @@ export default function App() {
   const [quickInput, setQuickInput] = useState<QuickInput>(() => loadSavedQuick(input));
   const [comparison, setComparison] = useState<ProjectionResult | null>(null);
   const [mobileView, setMobileView] = useState<"inputs" | "results">("inputs");
-  // 快算模式：以 6 欄映射出的有效輸入計算；完整輸入保持不動，切回完整模式還在
-  const quickReady = inputMode === "quick" && isQuickInputComplete(quickInput);
+  // 快算模式：以 6 欄映射出的有效輸入計算；完整輸入保持不動，切回完整模式還在。
+  // 快算填錯時不計算（稽核 P1：不可以默默改值再算出荒謬建議）
+  const quickIssues = useMemo(() => validateQuickInput(quickInput), [quickInput]);
+  const quickReady = inputMode === "quick" && quickIssues.length === 0;
   const effectiveInput = useMemo(
     () => quickReady ? quickInputToPlanning(quickInput, input, t.results.fallbackHoldingName) : input,
     [quickReady, quickInput, input, t]
@@ -131,7 +133,7 @@ export default function App() {
   const calculation = useMemo(() => {
     if (errors.length > 0) return null;
     try {
-      return { result: projectPlan(effectiveInput, undefined, t.project.warnings), scenarios: projectScenarios(effectiveInput, [t.project.scenarioLow, t.project.scenarioBase, t.project.scenarioHigh]) };
+      return { result: projectPlan(effectiveInput, undefined, t.project.warnings, t.project.solveError), scenarios: projectScenarios(effectiveInput, [t.project.scenarioLow, t.project.scenarioBase, t.project.scenarioHigh]) };
     } catch (error) {
       return { error: error instanceof Error ? error.message : t.app.calcError };
     }
@@ -219,11 +221,17 @@ export default function App() {
     }
   };
   const expandQuick = () => {
-    // 把 6 個數字帶入完整表單（承諾寫在展開按鈕下方說明），再切到完整模式
+    // 把 6 個數字帶入完整表單（承諾寫在展開按鈕下方說明），再切到完整模式。
+    // 帶入時保留完整表單的房租／醫療／年金設定，總花費不變（稽核問題 13）
     if (isQuickInputComplete(quickInput)) {
-      setInput(quickInputToPlanning(quickInput, input, t.results.fallbackHoldingName));
+      setInput(importQuickToFull(quickInput, input, t.results.fallbackHoldingName));
     }
     setInputMode("full");
+  };
+  const switchToQuick = () => {
+    // 切回快算時用目前完整表單重新推導 6 個數字，兩邊永遠對得起來
+    setQuickInput(quickInputFromPlanning(input));
+    setInputMode("quick");
   };
   const showMobileView = (view: "inputs" | "results") => {
     setMobileView(view);
@@ -260,9 +268,10 @@ export default function App() {
       </header>
 
       <nav className="tool-navigation" aria-label={t.app.navLabel}><a href="#retirement" aria-current={page === "retirement" ? "page" : undefined}>{t.app.navRetirement}</a><a href="#investment" aria-current={page === "investment" ? "page" : undefined}>{t.app.navInvestment}</a><a href="#income" aria-current={page === "income" ? "page" : undefined}>{t.app.navIncome}</a><a href="#cashflow" aria-current={page === "cashflow" ? "page" : undefined}>{t.app.navCashflow}</a></nav>
-      {page === "investment" ? <InvestmentPage input={input} onImport={(holdings, contributionGrowthRate) => {
+      {page === "investment" ? <InvestmentPage input={effectiveInput} onImport={(holdings, contributionGrowthRate) => {
         setComparison(null);
         setInput({ ...input, investment: { ...input.investment, holdings, contributionGrowthRate } });
+        setInputMode("full");
         window.location.hash = "retirement";
         showMobileView("inputs");
       }} /> : page === "income" ? <IncomeTool input={effectiveInput} /> : page === "cashflow" ? <CashflowTool input={effectiveInput} /> : <>
@@ -274,8 +283,8 @@ export default function App() {
       <main className="workspace">
         <aside className={mobileView === "inputs" ? "mobile-visible" : ""}>
           <div className="mode-toggle" role="tablist" aria-label={t.quick.modeLabel}>
-            <button type="button" role="tab" aria-selected={inputMode === "quick"} className={inputMode === "quick" ? "active" : ""} onClick={() => setInputMode("quick")}>{t.quick.tabQuick}</button>
-            <button type="button" role="tab" aria-selected={inputMode === "full"} className={inputMode === "full" ? "active" : ""} onClick={() => setInputMode("full")}>{t.quick.tabFull}</button>
+            <button type="button" role="tab" aria-selected={inputMode === "quick"} className={inputMode === "quick" ? "active" : ""} onClick={switchToQuick}>{t.quick.tabQuick}</button>
+            <button type="button" role="tab" aria-selected={inputMode === "full"} className={inputMode === "full" ? "active" : ""} onClick={expandQuick}>{t.quick.tabFull}</button>
           </div>
           {inputMode === "quick" ? (
             <QuickCalc
@@ -291,7 +300,7 @@ export default function App() {
         </aside>
         <div className={`results-column ${mobileView === "results" ? "mobile-visible" : ""}`}>
           {inputMode === "quick" && !quickReady ? (
-            <div className="empty-state"><EmptyIcon /><h1>{t.quick.eyebrow}</h1><p>{t.quick.needAll}</p></div>
+            <div className="empty-state"><EmptyIcon /><h1>{t.quick.eyebrow}</h1><p>{isQuickInputComplete(quickInput) ? t.quick.fixErrors : t.quick.needAll}</p></div>
           ) : errors.length > 0 ? (
             <div className="empty-state"><EmptyIcon /><h1>{t.empty.needInputsTitle}</h1><p>{t.empty.needInputsBody}</p></div>
           ) : calculation && "error" in calculation ? (
@@ -303,6 +312,11 @@ export default function App() {
         </div>
       </main>
       </>}
+      <footer className="app-footer">
+        <strong>{t.app.brandTitle}｜{t.app.brandSubtitle}</strong>
+        <a href="/blog/index.html">{t.app.blog}</a>
+        <span>{t.app.footerNote}</span>
+      </footer>
     </div>
   );
 }

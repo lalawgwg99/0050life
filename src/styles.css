@@ -66,6 +66,9 @@ svg { flex: 0 0 auto; }
 
 /* ---- App Shell & Frosted Sticky Header ---- */
 .app-shell { min-height: 100vh; }
+.app-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 22px 28px 30px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+.app-footer strong { color: var(--ink); font-size: 13px; }
+.app-footer a { color: var(--accent-bright); text-decoration: none; font-weight: 600; }
 .app-header {
   position: sticky;
   top: 0;
@@ -228,6 +231,8 @@ summary:focus-visible {
   box-shadow: var(--glass-shadow);
 }
 .quick-hint { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+.quick-hint.quick-error { color: var(--coral); font-weight: 600; }
+.quick-warning { margin: 0; color: var(--coral); font-size: 12px; line-height: 1.6; }
 .quick-status { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; }
 .quick-status svg { width: 22px; height: 22px; }
 .quick-status.good { background: var(--green-soft); color: var(--accent-bright); border: 1px solid rgba(5, 150, 105, 0.25); }
@@ -352,6 +357,8 @@ summary:focus-visible {
 }
 
 .field-hint { color: var(--muted); font-size: 11px; line-height: 1.5; }
+.field-error-text { color: var(--coral); font-size: 11px; font-weight: 600; line-height: 1.5; }
+.field-error .field-control { border-color: var(--coral); }
 .inline-note {
   margin: -4px 0 16px;
   padding: 11px 14px;
@@ -1044,6 +1051,8 @@ details summary svg { width: 14px; height: 14px; color: var(--cyan-bright); }
   box-shadow: inset 0 0 0 1px rgba(5, 150, 105, 0.3);
 }
 .step-nav-item.done { color: var(--ink-secondary); }
+.step-nav-item.error { border-color: var(--coral); color: var(--ink); }
+.step-nav-item.error .step-nav-marker { background: var(--coral-soft); color: var(--coral); }
 .step-nav-marker { width: 26px; height: 26px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: rgba(226, 232, 240, 0.85); color: var(--muted); }
 .step-nav-item.active .step-nav-marker { background: linear-gradient(135deg, #10b981, #0891b2); color: #ffffff; }
 .step-nav-item.done .step-nav-marker { background: var(--green-soft); color: var(--accent-bright); }

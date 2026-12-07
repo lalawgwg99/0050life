@@ -4,7 +4,7 @@ import { realValue } from "../domain/rates";
 import type { PlanningInput, ProjectionResult } from "../domain/types";
 import { summarizeResult } from "../engine/result-summary";
 import { formatMoney } from "../lib/format";
-import { isQuickInputComplete, type QuickInput } from "../domain/quick-calc";
+import { isQuickInputComplete, quickWarnings, validateQuickInput, type QuickField, type QuickInput } from "../domain/quick-calc";
 import { Field } from "./Field";
 import { useLocale } from "../i18n";
 
@@ -23,6 +23,13 @@ export function QuickCalc({ quick, onChange, result, calcError, onExpand }: Quic
   const u = t.common.units;
   const set = (patch: Partial<QuickInput>) => onChange({ ...quick, ...patch });
   const complete = isQuickInputComplete(quick);
+  // 填錯要明確報錯，不默默改值（稽核 P1）
+  const issues = validateQuickInput(quick);
+  const errorFor = (field: QuickField): string | undefined => {
+    const issue = issues.find((item) => item.field === field);
+    return issue ? q.errors[issue.code] : undefined;
+  };
+  const warnings = quickWarnings(quick);
 
   let answer: { ok: boolean; title: string; sub: string } | null = null;
   if (result) {
@@ -57,17 +64,20 @@ export function QuickCalc({ quick, onChange, result, calcError, onExpand }: Quic
       </div>
 
       <div className="field-grid two">
-        <Field label={q.currentAge} value={quick.currentAge} onChange={(v) => set({ currentAge: v })} suffix={u.age} min={18} max={100} step={1} />
-        <Field label={q.retirementAge} value={quick.retirementAge} onChange={(v) => set({ retirementAge: v })} suffix={u.age} min={Number.isFinite(quick.currentAge) ? quick.currentAge + 1 : 19} max={100} step={1} />
-        <Field label={q.savings} value={quick.savings} onChange={(v) => set({ savings: v })} suffix={u.money} min={0} step={10000} />
-        <Field label={q.monthlyInvestment} value={quick.monthlyInvestment} onChange={(v) => set({ monthlyInvestment: v })} suffix={`${u.money}/${u.month}`} min={0} step={1000} />
-        <Field label={q.monthlySpending} value={quick.monthlySpending} onChange={(v) => set({ monthlySpending: v })} suffix={`${u.money}/${u.month}`} min={0} step={1000} />
-        <Field label={q.returnRate} value={quick.returnRatePercent} onChange={(v) => set({ returnRatePercent: v })} suffix={u.percent} min={-20} max={30} step={0.5} />
+        <Field label={q.currentAge} value={quick.currentAge} onChange={(v) => set({ currentAge: v })} suffix={u.age} min={18} max={100} step={1} hint={q.currentAgeHint} error={errorFor("currentAge")} />
+        <Field label={q.retirementAge} value={quick.retirementAge} onChange={(v) => set({ retirementAge: v })} suffix={u.age} min={19} max={110} step={1} error={errorFor("retirementAge")} />
+        <Field label={q.savings} value={quick.savings} onChange={(v) => set({ savings: v })} suffix={u.money} min={0} step={10000} hint={q.savingsHint} error={errorFor("savings")} />
+        <Field label={q.monthlyInvestment} value={quick.monthlyInvestment} onChange={(v) => set({ monthlyInvestment: v })} suffix={`${u.money}/${u.month}`} min={0} step={1000} hint={q.monthlyInvestmentHint} error={errorFor("monthlyInvestment")} />
+        <Field label={q.monthlySpending} value={quick.monthlySpending} onChange={(v) => set({ monthlySpending: v })} suffix={`${u.money}/${u.month}`} min={0} step={1000} hint={q.monthlySpendingHint} error={errorFor("monthlySpending")} />
+        <Field label={q.returnRate} value={quick.returnRatePercent} onChange={(v) => set({ returnRatePercent: v })} suffix={u.percent} min={-20} max={30} step={0.5} hint={q.returnRateHint} error={errorFor("returnRatePercent")} />
       </div>
+      {warnings.length > 0 && issues.length === 0 && (
+        <p className="quick-warning" role="note">{warnings.map((code) => q.warnings[code]).join(" ")}</p>
+      )}
 
       <div className="quick-answer" aria-live="polite">
-        {!complete ? (
-          <p className="quick-hint">{q.needAll}</p>
+        {issues.length > 0 ? (
+          <p className="quick-hint quick-error" role="alert">{complete ? q.fixErrors : q.needAll}</p>
         ) : calcError ? (
           <p className="quick-hint" role="alert">{calcError}</p>
         ) : answer ? (

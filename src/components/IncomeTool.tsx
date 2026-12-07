@@ -11,7 +11,7 @@ export function IncomeTool({ input }: { input: PlanningInput }) {
   const ir = t.incomeRelay;
   const projection = useMemo(() => {
     try {
-      return { result: projectPlan(input, undefined, t.project.warnings) };
+      return { result: projectPlan(input, undefined, t.project.warnings, t.project.solveError) };
     } catch (error) {
       return { error: error instanceof Error ? error.message : t.app.calcError };
     }

@@ -12,9 +12,9 @@ describe("formatMoney currency symbols", () => {
     expect(formatMoney(3847920)).toBe("NT$3,847,920");
   });
 
-  it("shows $ for USD and € for EUR", () => {
+  it("shows US$ for USD and € for EUR", () => {
     setDisplaySettings({ currency: "USD", locale: "en" });
-    expect(formatMoney(1000)).toBe("$1,000");
+    expect(formatMoney(1000)).toBe("US$1,000");
     setDisplaySettings({ currency: "EUR", locale: "en" });
     expect(formatMoney(1000)).toBe("€1,000");
   });
