@@ -358,7 +358,7 @@ summary:focus-visible {
 
 .field-hint { color: var(--muted); font-size: 11px; line-height: 1.5; }
 .field-error-text { color: var(--coral); font-size: 11px; font-weight: 600; line-height: 1.5; }
-.field-error .field-control { border-color: var(--coral); }
+.field-error .field-control input { border-color: var(--coral); }
 .inline-note {
   margin: -4px 0 16px;
   padding: 11px 14px;

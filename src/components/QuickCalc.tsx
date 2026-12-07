@@ -65,7 +65,7 @@ export function QuickCalc({ quick, onChange, result, calcError, onExpand }: Quic
 
       <div className="field-grid two">
         <Field label={q.currentAge} value={quick.currentAge} onChange={(v) => set({ currentAge: v })} suffix={u.age} min={18} max={100} step={1} hint={q.currentAgeHint} error={errorFor("currentAge")} />
-        <Field label={q.retirementAge} value={quick.retirementAge} onChange={(v) => set({ retirementAge: v })} suffix={u.age} min={19} max={110} step={1} error={errorFor("retirementAge")} />
+        <Field label={q.retirementAge} value={quick.retirementAge} onChange={(v) => set({ retirementAge: v })} suffix={u.age} min={19} max={110} step={1} hint={q.retirementAgeHint} error={errorFor("retirementAge")} />
         <Field label={q.savings} value={quick.savings} onChange={(v) => set({ savings: v })} suffix={u.money} min={0} step={10000} hint={q.savingsHint} error={errorFor("savings")} />
         <Field label={q.monthlyInvestment} value={quick.monthlyInvestment} onChange={(v) => set({ monthlyInvestment: v })} suffix={`${u.money}/${u.month}`} min={0} step={1000} hint={q.monthlyInvestmentHint} error={errorFor("monthlyInvestment")} />
         <Field label={q.monthlySpending} value={quick.monthlySpending} onChange={(v) => set({ monthlySpending: v })} suffix={`${u.money}/${u.month}`} min={0} step={1000} hint={q.monthlySpendingHint} error={errorFor("monthlySpending")} />

@@ -685,6 +685,7 @@ export const zhTW = {
     currentAge: "目前年齡",
     currentAgeHint: "填足歲就好",
     retirementAge: "預計退休年齡",
+    retirementAgeHint: "想幾歲退休就填幾歲，要比目前年齡大",
     savings: "已有儲蓄",
     savingsHint: "存款＋股票、基金現在值多少，全部加起來",
     monthlyInvestment: "每月可投入",

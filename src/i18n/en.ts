@@ -687,6 +687,7 @@ export const en: Strings = {
     currentAge: "Current age",
     currentAgeHint: "Your age in full years is fine",
     retirementAge: "Planned retirement age",
+    retirementAgeHint: "The age you want to retire; must be above your current age",
     savings: "Current savings",
     savingsHint: "Cash plus what your stocks and funds are worth today, all added up",
     monthlyInvestment: "Monthly investment",
