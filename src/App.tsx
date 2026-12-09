@@ -250,7 +250,7 @@ export default function App() {
     <div className="app-shell">
       <header className="app-header">
         <a className="brand" href="/" aria-label={t.app.brandHomeLabel}>
-          <span><ChartNoAxesCombined aria-hidden="true" /></span>
+          <img className="brand-mark" src="/icons/nestegg-mark.png" alt="" aria-hidden="true" />
           <div><strong>{t.app.brandTitle}</strong><small>{t.app.brandSubtitle}</small></div>
         </a>
         <nav aria-label={t.app.navLabel}>

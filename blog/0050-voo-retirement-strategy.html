@@ -10,6 +10,7 @@
   <meta property="og:description" content="拆解 4% 提領率中的股息 vs 資本利得，建立開局熊市不恐慌的退休被動現金流護城河。">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://0050life.pages.dev/blog/0050-voo-retirement-strategy.html">
+  <meta property="og:image" content="https://0050life.pages.dev/blog/img/0050-voo-retirement-strategy.webp">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -307,6 +308,12 @@
       .data-table { font-size: 13px; }
     }
 
+  
+    /* 2026-12-09 視覺升級：文章主圖＋緩慢平移 */
+    .article-hero { margin: 28px 0 8px; border-radius: 16px; overflow: hidden; }
+    .article-hero img { display: block; width: 100%; height: auto; animation: hero-pan 26s ease-in-out infinite alternate; }
+    @keyframes hero-pan { from { transform: scale(1.04) translateX(-0.8%); } to { transform: scale(1.04) translateX(0.8%); } }
+    @media (prefers-reduced-motion: reduce) { .article-hero img { animation: none; } }
   </style>
 </head>
 <body>
@@ -338,6 +345,7 @@
         <span>指數提領聖經</span>
       </div>
     </header>
+    <figure class="article-hero"><img src="/blog/img/0050-voo-retirement-strategy.webp" alt="兩株新芽並肩生長，巢中兩顆蛋——台股與美股指數一起養退休金" width="1200" height="675" fetchpriority="high"></figure>
 
     <div class="prose">
       <p>

@@ -10,8 +10,15 @@
   <meta property="og:description" content="看懂總報酬、投資成本、退休後配置與物價換算，避免把股息或費用重複計算。">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://0050life.pages.dev/blog/investment-calculator-guide.html">
+  <meta property="og:image" content="https://0050life.pages.dev/blog/img/investment-calculator-guide.webp">
   <style>
     :root{--ink:#222936;--muted:#68717e;--line:#e2e6e9;--bg:#f5f7f8;--teal:#079daa;--teal-soft:#e8f8f9;--green:#327043;--green-soft:#f1f8f2}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC",sans-serif;line-height:1.75}.nav{position:sticky;top:0;z-index:2;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100vw - 820px)/2));background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}.nav a{color:var(--teal);font-size:13px;font-weight:700;text-decoration:none}.brand{color:var(--ink)!important;font-size:16px!important}.wrap{max-width:760px;margin:0 auto;padding:48px 22px 90px}.tag{color:var(--teal);font-size:12px;font-weight:750}h1{margin:10px 0 12px;font-size:clamp(30px,6vw,44px);line-height:1.2;letter-spacing:-.03em}h2{margin:42px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line);font-size:23px}h3{margin:25px 0 7px;font-size:17px}p{margin:0 0 18px;color:#3f4854}.lead{font-size:18px;color:var(--muted)}.plain{margin:24px 0;padding:16px;border-left:4px solid #84bd8d;border-radius:8px;background:var(--green-soft)}.plain strong{color:var(--green)}table{width:100%;margin:20px 0 28px;border-collapse:collapse;border:1px solid var(--line);background:white;font-size:14px}th,td{padding:12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#fafbfb}ul{padding-left:22px;color:#3f4854}.example{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}.example div{padding:14px;border:1px solid var(--line);border-radius:8px;background:white}.example span{display:block;color:var(--muted);font-size:12px}.example strong{font-size:18px}.cta{margin-top:42px;padding:22px;border:1px solid #b9e1e4;border-radius:10px;background:var(--teal-soft);text-align:center}.cta a{display:inline-block;margin-top:8px;padding:9px 16px;border-radius:7px;background:var(--teal);color:white;font-weight:750;text-decoration:none}@media(max-width:560px){.wrap{padding-top:30px}.example{grid-template-columns:1fr}th,td{padding:9px;font-size:12px}}
+  
+    /* 2026-12-09 視覺升級：文章主圖＋緩慢平移 */
+    .article-hero { margin: 28px 0 8px; border-radius: 16px; overflow: hidden; }
+    .article-hero img { display: block; width: 100%; height: auto; animation: hero-pan 26s ease-in-out infinite alternate; }
+    @keyframes hero-pan { from { transform: scale(1.04) translateX(-0.8%); } to { transform: scale(1.04) translateX(0.8%); } }
+    @media (prefers-reduced-motion: reduce) { .article-hero img { animation: none; } }
   </style>
 </head>
 <body>
@@ -19,6 +26,7 @@
   <main class="wrap">
     <span class="tag">新手填寫教學</span>
     <h1>投資試算怎麼填？每一欄都用白話說清楚</h1>
+    <figure class="article-hero"><img src="/blog/img/investment-calculator-guide.webp" alt="算盤旁放著一巢三顆蛋，一顆算珠長出新芽" width="1200" height="675" fetchpriority="high"></figure>
     <p class="lead">你不需要懂精算。先把確定知道的資料填好，不知道的報酬與費用可以保留預設值，再用不同市場狀況比較結果。</p>
 
     <div class="plain"><strong>先記住一件事</strong><p>NestEgg 不是預測股價，而是用你設定的長期假設逐月試算。數字的用途是比較「如果這樣準備，退休後夠不夠」，不是保證未來報酬。</p></div>

@@ -10,6 +10,7 @@
   <meta property="og:description" content="深入拆解台灣勞保年金請領黃金交叉、4% 永續 vs 平滑享老、0050 提領抗震實戰。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://0050life.pages.dev/blog/">
+  <meta property="og:image" content="https://0050life.pages.dev/blog/img/hero.webp">
   <style>
 
     :root {
@@ -385,6 +386,11 @@
       font-weight: 600;
       color: var(--accent);
     }
+  
+    .article-hero { margin: 28px 0 8px; border-radius: 16px; overflow: hidden; }
+    .article-hero img { display: block; width: 100%; height: auto; animation: hero-pan 26s ease-in-out infinite alternate; }
+    @keyframes hero-pan { from { transform: scale(1.04) translateX(-0.8%); } to { transform: scale(1.04) translateX(0.8%); } }
+    @media (prefers-reduced-motion: reduce) { .article-hero img { animation: none; } }
   </style>
 </head>
 <body>
@@ -412,6 +418,7 @@
         以嚴謹精算與數據模型為基礎，解構台灣社會保險體系與指數化投資的退休實踐，為理性決策提供清晰指引。
       </p>
     </div>
+    <figure class="article-hero"><img src="/blog/img/hero.webp" alt="山丘上的鳥巢與三顆蛋、新芽與升起的太陽" width="1200" height="675" fetchpriority="high"></figure>
 
     <div class="article-card-list">
       <a href="investment-calculator-guide.html" class="hub-card" style="border-left: 4px solid #77af82;">

@@ -10,6 +10,7 @@
   <meta property="og:description" content="解析 Trinity Study 與實質年金精算模型，告訴你為什麼 Die with Zero 哲學能讓你提前 5 年安心退休。">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://0050life.pages.dev/blog/die-with-zero-vs-4percent.html">
+  <meta property="og:image" content="https://0050life.pages.dev/blog/img/die-with-zero-vs-4percent.webp">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -307,6 +308,12 @@
       .data-table { font-size: 13px; }
     }
 
+  
+    /* 2026-12-09 視覺升級：文章主圖＋緩慢平移 */
+    .article-hero { margin: 28px 0 8px; border-radius: 16px; overflow: hidden; }
+    .article-hero img { display: block; width: 100%; height: auto; animation: hero-pan 26s ease-in-out infinite alternate; }
+    @keyframes hero-pan { from { transform: scale(1.04) translateX(-0.8%); } to { transform: scale(1.04) translateX(0.8%); } }
+    @media (prefers-reduced-motion: reduce) { .article-hero img { animation: none; } }
   </style>
 </head>
 <body>
@@ -338,6 +345,7 @@
         <span>年金現值模型解析</span>
       </div>
     </header>
+    <figure class="article-hero"><img src="/blog/img/die-with-zero-vs-4percent.webp" alt="沙漏的沙化成落葉，底部長出新芽，旁邊巢中一顆金蛋" width="1200" height="675" fetchpriority="high"></figure>
 
     <div class="prose">
       <p>

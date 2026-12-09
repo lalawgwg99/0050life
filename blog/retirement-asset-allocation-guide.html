@@ -10,6 +10,7 @@
   <meta property="og:description" content="完整拆解退休三支柱：勞保、勞退自提、0050/VOO大盤配置，帶你一步步建立終身不斷電的退休現金流體系。">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://0050life.pages.dev/blog/retirement-asset-allocation-guide.html">
+  <meta property="og:image" content="https://0050life.pages.dev/blog/img/retirement-asset-allocation-guide.webp">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -312,6 +313,12 @@
       .pillar-summary-grid { grid-template-columns: 1fr; }
       .article-wrap { margin-top: 24px; padding: 0 18px; }
     }
+  
+    /* 2026-12-09 視覺升級：文章主圖＋緩慢平移 */
+    .article-hero { margin: 28px 0 8px; border-radius: 16px; overflow: hidden; }
+    .article-hero img { display: block; width: 100%; height: auto; animation: hero-pan 26s ease-in-out infinite alternate; }
+    @keyframes hero-pan { from { transform: scale(1.04) translateX(-0.8%); } to { transform: scale(1.04) translateX(0.8%); } }
+    @media (prefers-reduced-motion: reduce) { .article-hero img { animation: none; } }
   </style>
 </head>
 <body>
@@ -346,6 +353,7 @@
         <span>適用對象：30～55 歲規劃提早或常態退休族</span>
       </div>
     </div>
+    <figure class="article-hero"><img src="/blog/img/retirement-asset-allocation-guide.webp" alt="巢中五顆大小不同的蛋，由大到小排列" width="1200" height="675" fetchpriority="high"></figure>
 
     <p class="article-lead">
       許多人對退休的想像是：「工作到 65 歲，每個月等政府發退休金就好」。然而在少子高齡化、勞保基金精算負債與長期通膨的夾擊下，<strong>光靠勞保的時代已經徹底結束</strong>。真正的財務自由，必須靠「三支柱解耦配置」讓國家的社會安全網、個人的免稅專戶與大盤指數引擎各司其職。
