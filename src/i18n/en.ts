@@ -22,6 +22,7 @@ export const en: Strings = {
     mobileTabInputs: "Your inputs",
     mobileTabResults: "Results",
     languageLabel: "Language",
+    contact: "Contact us",
     footerNote: "Results are estimates, not guaranteed returns. Confirm major decisions with a professional."
   },
   steps: {

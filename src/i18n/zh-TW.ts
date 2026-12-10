@@ -20,6 +20,7 @@ export const zhTW = {
     mobileTabInputs: "填寫資料",
     mobileTabResults: "試算結果",
     languageLabel: "語言",
+    contact: "聯絡我們",
     footerNote: "試算結果為估算，不保證報酬；重大決定請再找專業人士確認。"
   },
   steps: {
