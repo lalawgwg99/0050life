@@ -29,10 +29,10 @@
       --label-primary: #1d1d1f;
       --label-secondary: #515154;
       --label-tertiary: #86868b;
-      --accent: #0071e3;
+      --accent: #0B7A4B;
       --accent-hover: #0077ed;
-      --accent-tint: rgba(0, 113, 227, 0.08);
-      --system-green: #34c759;
+      --accent-tint: rgba(11,122,75, 0.08);
+      --system-green: #0B7A4B;
       --system-green-dark: #1b8739;
       --system-green-tint: rgba(52, 199, 89, 0.12);
       --system-orange: #ff9500;
@@ -109,7 +109,7 @@
       transition: background 0.15s;
     }
     .nav-btn-back:hover {
-      background: rgba(0, 113, 227, 0.14);
+      background: rgba(11,122,75, 0.14);
     }
 
     /* Container */
@@ -244,12 +244,12 @@
     /* Simulation Action Card */
     .cta-card {
       background: linear-gradient(180deg, #ffffff 0%, #f7f9fc 100%);
-      border: 1.5px solid rgba(0, 113, 227, 0.2);
+      border: 1.5px solid rgba(11,122,75, 0.2);
       border-radius: 16px;
       padding: 28px 24px;
       margin: 48px 0 32px;
       text-align: center;
-      box-shadow: 0 4px 16px rgba(0, 113, 227, 0.06);
+      box-shadow: 0 4px 16px rgba(11,122,75, 0.06);
     }
     .cta-badge {
       display: inline-block;
@@ -286,7 +286,7 @@
       padding: 12px 28px;
       border-radius: 12px;
       transition: all 0.15s ease;
-      box-shadow: 0 2px 8px rgba(0, 113, 227, 0.25);
+      box-shadow: 0 2px 8px rgba(11,122,75, 0.25);
     }
     .cta-btn:hover {
       background: var(--accent-hover);
@@ -314,6 +314,29 @@
     .article-hero img { display: block; width: 100%; height: auto; animation: hero-pan 26s ease-in-out infinite alternate; }
     @keyframes hero-pan { from { transform: scale(1.04) translateX(-0.8%); } to { transform: scale(1.04) translateX(0.8%); } }
     @media (prefers-reduced-motion: reduce) { .article-hero img { animation: none; } }
+  </style>
+
+  <style>
+    /* 2026-12-11 全站去框：對齊 A 版深綠，分區靠留白與 1px 線 */
+    :root { --accent: #0B7A4B; --accent-hover: #0B7A4B; --accent-tint: transparent;
+      --system-green: #0B7A4B; --system-green-dark: #0B7A4B; --bg: #ffffff; --bg-color: #ffffff; }
+    body { background: #ffffff; }
+    .site-nav { background: #ffffff; backdrop-filter: none; -webkit-backdrop-filter: none; }
+    .nav-brand-badge, .category-pill, .hub-badge, .card-tag, .cta-badge, .pillar-badge {
+      background: transparent !important; padding: 0 !important; border-radius: 0 !important; color: #0B7A4B !important;
+    }
+    .nav-btn-back { background: transparent !important; padding: 5px 0 !important; color: #0B7A4B !important; }
+    .hub-card {
+      border: 0 !important; border-top: 1px solid rgba(0,0,0,0.1) !important; border-radius: 0 !important;
+      background: transparent !important; box-shadow: none !important; padding: 28px 0 !important;
+    }
+    .card-footer { color: #0B7A4B !important; }
+    .callout-box, .cta-card, .pillar-card, .content-block, .video, .note {
+      border: 0 !important; border-left: 3px solid #0B7A4B !important; border-radius: 0 !important;
+      background: transparent !important; box-shadow: none !important; padding: 4px 0 4px 16px !important;
+    }
+    .cta-btn { background: #0B7A4B !important; }
+    .article-hero { border-radius: 16px; }
   </style>
 </head>
 <body>
@@ -381,7 +404,7 @@
       <p>
         65 歲之後，足額領取者每月多拿 <strong>$4,259</strong>。他需要多少個月才能把早領者先拿走的 <strong>$1,022,280</strong> 追平？
       </p>
-      <p style="background:var(--separator); padding:10px 14px; border-radius:8px; font-family:monospace; font-size:14px; text-align:center;">
+      <p style="font-family:monospace; font-size:15px; text-align:center; font-weight:600;">
         追平所需月數 = 1,022,280 ÷ 4,259 = 240 個月 = 20 年
       </p>
       <p>

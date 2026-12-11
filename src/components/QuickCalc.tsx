@@ -1,4 +1,4 @@
-import { ArrowRight, Check, CircleAlert } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { ageAtMonth, birthSerial, monthAtAge, toSerial } from "../domain/time";
 import { realValue } from "../domain/rates";
 import type { PlanningInput, ProjectionResult } from "../domain/types";
@@ -31,7 +31,13 @@ export function QuickCalc({ quick, onChange, result, calcError, onExpand }: Quic
   };
   const warnings = quickWarnings(quick);
 
-  let answer: { ok: boolean; title: string; sub: string } | null = null;
+  let answer: {
+    ok: boolean;
+    parts: [string, string, string];
+    sub: string;
+    endAge: number;
+    retireMoney: string;
+  } | null = null;
   if (result) {
     const input: PlanningInput = result.input;
     const asOf = toSerial(input.asOf.year, input.asOf.month);
@@ -39,29 +45,74 @@ export function QuickCalc({ quick, onChange, result, calcError, onExpand }: Quic
     const retirementMonth = monthAtAge(birth, input.profile.retirementAge);
     const toToday = (amount: number, month: number) => realValue(amount, input.economy.inflationRate, month - asOf);
     const summary = summarizeResult(result);
+    const retireMoney = formatMoney(toToday(result.projectedRetirementAssetsAtRetirement, retirementMonth));
     if (result.depletedMonth !== null) {
       const depletedAge = ageAtMonth(birth, result.depletedMonth);
       answer = {
         ok: false,
-        title: q.depleted(depletedAge.toFixed(0)),
-        sub: q.depletedSub(formatMoney(toToday(result.projectedRetirementAssetsAtRetirement, retirementMonth)))
+        parts: q.depletedParts(depletedAge.toFixed(0)),
+        sub: q.depletedSub(retireMoney),
+        endAge: depletedAge,
+        retireMoney
       };
     } else {
       answer = {
         ok: true,
-        title: q.ok(input.profile.longevityAge.toFixed(0)),
-        sub: q.okSub(formatMoney(summary.surplus))
+        parts: q.okParts(input.profile.longevityAge.toFixed(0)),
+        sub: q.okSub(formatMoney(summary.surplus)),
+        endAge: input.profile.longevityAge,
+        retireMoney
       };
     }
   }
+
+  const showAnswer = issues.length === 0 && !calcError ? answer : null;
+  // 人生時間軸：存錢期（現在→退休）＋花錢期（退休→用完）＋不足段
+  const saveYears = Math.max(0, quick.retirementAge - quick.currentAge);
+  const spendYears = answer ? Math.max(0, answer.endAge - quick.retirementAge) : 0;
+  const afterYears = answer && !answer.ok ? Math.max(2, (answer.endAge - quick.currentAge) * 0.04) : 0;
+  const totalYears = Math.max(1, saveYears + spendYears + afterYears);
+  const pct = (years: number) => `${(years / totalYears) * 100}%`;
+  const ageTone = !answer ? "" : answer.ok || answer.endAge >= 85 ? " good" : answer.endAge < 80 ? " bad" : "";
 
   return (
     <div className="quick-calc">
       <div className="quick-intro">
         <span className="eyebrow">{q.eyebrow}</span>
-        <h2>{q.title}</h2>
-        <p>{q.intro}</p>
+        {showAnswer ? (
+          <h2 className="quick-headline">
+            {showAnswer.parts[0]}<b className={`quick-age${ageTone}`}>{showAnswer.parts[1]}</b>{showAnswer.parts[2]}
+          </h2>
+        ) : (
+          <h2>{q.title}</h2>
+        )}
+        <p>{showAnswer ? showAnswer.sub : q.intro}</p>
       </div>
+
+      {showAnswer && (
+        <div className="quick-timeline" aria-hidden="true">
+          <div className="quick-track">
+            <div className="seg-save" style={{ width: pct(saveYears) }} />
+            <div className="seg-spend" style={{ width: pct(spendYears) }} />
+            {afterYears > 0 && <div className="seg-after" style={{ width: pct(afterYears) }} />}
+          </div>
+          <div className="quick-marks">
+            <div style={{ width: pct(saveYears) }}>
+              <b>{quick.currentAge} {u.age}</b>
+              <span>{q.timelineNow}</span>
+            </div>
+            <div className="mark-retire" style={{ width: pct(spendYears + afterYears) }}>
+              <b>{quick.retirementAge} {u.age}</b>
+              <span>{q.timelineRetire(showAnswer.retireMoney)}</span>
+            </div>
+          </div>
+          <div className="quick-legend">
+            <span><i className="dot-save" />{q.legendSave(saveYears.toFixed(0))}</span>
+            <span><i className="dot-spend" />{q.legendSpend(spendYears.toFixed(0))}</span>
+            {!showAnswer.ok && <span><i className="dot-after" />{q.legendAfter(showAnswer.endAge.toFixed(0))}</span>}
+          </div>
+        </div>
+      )}
 
       <div className="field-grid two">
         <Field label={q.currentAge} value={quick.currentAge} onChange={(v) => set({ currentAge: v })} suffix={u.age} min={18} max={100} step={1} hint={q.currentAgeHint} error={errorFor("currentAge")} />
@@ -74,22 +125,11 @@ export function QuickCalc({ quick, onChange, result, calcError, onExpand }: Quic
       {warnings.length > 0 && issues.length === 0 && (
         <p className="quick-warning" role="note">{warnings.map((code) => q.warnings[code]).join(" ")}</p>
       )}
-
-      <div className="quick-answer" aria-live="polite">
-        {issues.length > 0 ? (
-          <p className="quick-hint quick-error" role="alert">{complete ? q.fixErrors : q.needAll}</p>
-        ) : calcError ? (
-          <p className="quick-hint" role="alert">{calcError}</p>
-        ) : answer ? (
-          <>
-            <div className={`quick-status ${answer.ok ? "good" : "attention"}`}>
-              {answer.ok ? <Check aria-hidden="true" /> : <CircleAlert aria-hidden="true" />}
-            </div>
-            <strong className="quick-headline">{answer.title}</strong>
-            <span className="quick-sub">{answer.sub}</span>
-          </>
-        ) : null}
-      </div>
+      {issues.length > 0 ? (
+        <p className="quick-hint quick-error" role="alert">{complete ? q.fixErrors : q.needAll}</p>
+      ) : calcError ? (
+        <p className="quick-hint" role="alert">{calcError}</p>
+      ) : null}
 
       <button type="button" className="step-button primary quick-expand" onClick={onExpand}>
         {q.expand} <ArrowRight aria-hidden="true" />

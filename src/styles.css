@@ -1159,3 +1159,191 @@ details summary svg { width: 14px; height: 14px; color: var(--accent); }
   .brand-mark, .chart-line { animation: none; }
   .chart-line { stroke-dashoffset: 0; }
 }
+
+/* --- 2026-12-11 全站去框（少框 24 條＋手機鐵律）：分區靠留白/字級/1px 線，
+       框只留輸入框（底線式）、彈窗（圖表提示）、表格、圈選互動 --- */
+
+/* 頂欄：手機不再溢出 */
+@media (max-width: 820px) {
+  .app-header { padding: 0 12px; }
+  .app-header nav { gap: 2px; }
+  .icon-button { width: 36px; height: 44px; }
+  .language-switcher select { max-width: 96px; }
+  .workspace > aside { background: #FFFFFF; }
+}
+@media (max-width: 560px) {
+  .app-header nav > a { display: none; } /* 退休筆記頁尾也有連結 */
+  .brand { gap: 8px; }
+  .brand strong { font-size: 16px; }
+}
+
+/* 導覽與切換：一律文字＋底線，不用膠囊框 */
+.tool-navigation a { display: flex; align-items: center; min-height: 44px; border: 0; border-radius: 0; border-bottom: 3px solid transparent; padding: 8px 14px; }
+.tool-navigation a[aria-current] { background: transparent; border-bottom-color: var(--accent); }
+.mode-toggle, .mode-control, .calendar-toggle {
+  border: 0; border-radius: 0; background: transparent; padding: 0;
+  border-bottom: 1px solid var(--line);
+}
+.mode-toggle { margin: 14px 24px 0; gap: 28px; }
+.mode-toggle button, .mode-control button, .calendar-toggle button {
+  flex: 0 0 auto; border-radius: 0; padding: 12px 2px; height: auto; min-height: 44px;
+  font-size: 15px; border-bottom: 3px solid transparent; margin-bottom: -1px;
+}
+.mode-toggle button.active, .mode-control button.active, .calendar-toggle button.active {
+  background: transparent; color: var(--accent); border-bottom-color: var(--accent);
+}
+.mode-control { display: flex; gap: 28px; }
+.calendar-toggle { display: inline-flex; gap: 22px; }
+.calendar-toggle button { font-size: 13px; min-height: 40px; padding: 8px 2px; }
+.mobile-tabs button { height: 44px; border: 0; border-radius: 0; border-bottom: 3px solid transparent; }
+.mobile-tabs button.active { background: transparent; border-bottom-color: var(--accent); }
+.step-nav-item { border: 0; border-radius: 0; background: transparent; border-bottom: 3px solid transparent; padding: 10px 12px; }
+.step-nav-item.active { background: transparent; box-shadow: none; border-bottom-color: var(--accent); }
+.step-nav-item.error { border-bottom-color: var(--danger); }
+
+/* 輸入框：底線式，數字放大 */
+.field-control input, .select-field select, .investment-field input, .tool-form input {
+  border: 0; border-bottom: 2px solid var(--line-strong); border-radius: 0;
+  background: transparent; padding: 0 46px 0 0; height: 48px;
+  font-size: 18px; font-weight: 650;
+}
+.select-field select, .investment-field input, .tool-form input { padding-right: 30px; }
+.field-control input:hover, .select-field select:hover { border-bottom-color: #A3A3A3; }
+.field-control input:focus, .select-field select:focus,
+.investment-field input:focus, .tool-form input:focus {
+  border-bottom-color: var(--accent); box-shadow: none; outline: none; background: transparent;
+}
+.field-error .field-control input { border-bottom-color: var(--danger); }
+.field-suffix { right: 0; font-size: 12px; }
+.field-label, .select-field > span { font-size: 13px; }
+.currency-field select, .language-switcher select {
+  border: 0; border-bottom: 2px solid var(--line-strong); border-radius: 0; background: transparent; padding: 8px 22px 8px 0;
+}
+.holding-name { border-radius: 0; padding: 0; font-size: 16px; }
+.holding-name:hover { border-color: transparent; background: transparent; border-bottom: 2px solid var(--line-strong); }
+.holding-name:focus { border-bottom: 2px solid var(--accent); background: transparent; }
+
+/* 快算 A+C：答案先行＋人生時間軸 */
+.quick-calc { gap: 26px; }
+.quick-intro h2 { font-size: 26px; line-height: 1.35; }
+.quick-headline { font-size: 28px; font-weight: 800; }
+.quick-age { font-size: 46px; font-weight: 800; letter-spacing: -0.02em; }
+.quick-age.good { color: var(--accent); }
+.quick-age.bad { color: var(--danger); }
+.quick-timeline { display: grid; gap: 10px; }
+.quick-track { display: flex; height: 14px; border-radius: 7px; overflow: hidden; }
+.quick-track .seg-save { background: var(--accent); }
+.quick-track .seg-spend { background: #DCEFE4; }
+.quick-track .seg-after { background: repeating-linear-gradient(45deg, #F0F0EE, #F0F0EE 5px, #E0E0DC 5px, #E0E0DC 10px); }
+.quick-marks { display: flex; }
+.quick-marks > div { min-width: 0; display: grid; gap: 1px; }
+.quick-marks b { font-size: 17px; }
+.quick-marks span { color: var(--muted); font-size: 12px; line-height: 1.45; }
+.quick-marks .mark-retire { text-align: center; }
+.quick-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--muted); font-size: 12px; }
+.quick-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+.quick-legend .dot-save { background: var(--accent); }
+.quick-legend .dot-spend { background: #DCEFE4; }
+.quick-legend .dot-after { background: #E0E0DC; }
+.quick-footnote { border-top: 0; padding-top: 0; }
+
+/* 容器去框：卡片全拆，分區靠留白與 1px 線 */
+.region-control, .lump-reinvest-control, .details-body, .plain-explanation, .auto-value,
+.holding-item, .investment-total, .result-overview, .metric-card, .result-section,
+.cashflow-card, .action-plan, .action-item, .balance-milestones div,
+.stress-grid article, .analysis-grid article, .professional-grid article,
+.historical-range, .pledge-risk-summary, .holding-results, .result-details,
+.calculation-notes, .warning-list, .plan-comparison, .relay-list > li,
+.investment-page fieldset, .investment-answer, .investment-scenarios article,
+.investment-import-review, .income-summary article, .standalone-list li, .tool-form {
+  border: 0; border-radius: 0; background: transparent; box-shadow: none;
+}
+.region-control { padding: 0; }
+.lump-reinvest-control { padding: 0; }
+.details-body { padding: 12px 0 0; }
+.plain-explanation, .auto-value { padding: 0; }
+.holding-list { gap: 0; }
+.holding-item { padding: 20px 0; border-top: 1px solid var(--line); }
+.holding-item:first-child { border-top: 0; padding-top: 4px; }
+.holding-empty { background: transparent; padding: 14px 0; text-align: left; }
+.add-holding { border: 0; background: transparent; justify-content: flex-start; min-height: 44px; padding: 0; font-size: 14px; }
+.add-holding:hover { background: transparent; }
+.investment-total { padding: 14px 0 0; border-top: 1px solid var(--line); }
+.result-overview { padding: 0; margin-bottom: 8px; }
+.status-mark { border: 0; background: transparent; padding: 0; min-width: 0; justify-content: flex-start; font-size: 13px; }
+.status-mark.good, .status-mark.attention { background: transparent; }
+.metric-grid { gap: 0 36px; }
+.metric-card { padding: 20px 0; border-top: 1px solid var(--line); }
+.metric-card:hover { transform: none; }
+.metric-card.primary { background: transparent; }
+.metric-card.primary strong { font-size: clamp(34px, 5vw, 44px); }
+.result-section, .action-plan, .plan-comparison {
+  margin-top: 40px; padding: 28px 0 0; border-top: 1px solid var(--line);
+}
+.cashflow-grid { gap: 0 28px; }
+.cashflow-card { padding: 18px 0; border-top: 1px solid var(--line); min-height: 0; }
+.cashflow-card.covered { background: transparent; }
+.action-list { gap: 0; }
+.action-item { padding: 16px 0; border-top: 1px solid var(--line); }
+.balance-milestones { gap: 0 16px; }
+.balance-milestones div { padding: 12px 0; border-top: 1px solid var(--line); }
+.stress-grid, .analysis-grid, .professional-grid { gap: 0 28px; }
+.stress-grid article, .analysis-grid article, .professional-grid article {
+  padding: 16px 0; border-top: 1px solid var(--line);
+}
+.historical-range, .pledge-risk-summary { padding: 0; margin-top: 16px; }
+.pledge-bars div { background: transparent; border: 0; border-top: 3px solid var(--accent); border-radius: 0; padding: 10px 0; color: var(--ink); }
+.pledge-bars div.danger { background: transparent; border-top-color: var(--danger); color: var(--danger); }
+.holding-results { padding: 0; }
+.result-details, .calculation-notes, .warning-list { padding: 0; }
+.result-details > summary, .calculation-notes summary {
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  min-height: 52px; display: flex; align-items: center;
+}
+.warning-list p:first-child { margin-top: 14px; }
+.relay-list { gap: 0; }
+.relay-list > li { padding: 20px 0; border-top: 1px solid var(--line); }
+.relay-number { border: 0; }
+.investment-page fieldset { padding: 0; margin: 26px 0; }
+.investment-page legend { padding: 0; font-size: 16px; font-weight: 750; color: var(--ink); }
+.investment-answer { padding: 8px 0; }
+.investment-scenarios { gap: 0; }
+.investment-scenarios article { padding: 15px 0; border-top: 1px solid var(--line); }
+.investment-import-review { padding: 16px 0 0; border-top: 1px solid var(--line); }
+.income-summary { gap: 0 32px; }
+.income-summary article { padding: 20px 0; border-top: 1px solid var(--line); }
+.standalone-list { gap: 0; }
+.standalone-list li { padding: 18px 0; border-top: 1px solid var(--line); }
+.tool-form { padding: 0; }
+
+/* 提示與錯誤：只留左側色條，不圍框 */
+.inline-note, .brand-note, .assumption-help, .tool-notice, .error-box {
+  border: 0; border-left: 3px solid var(--accent); border-radius: 0;
+  background: transparent; padding: 2px 0 2px 14px;
+}
+.error-box { border-left-color: var(--danger); background: transparent; }
+
+/* 圖標磚全拆 */
+.section-heading > svg { width: 24px; height: 24px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.source-icon { border: 0; border-radius: 0; background: transparent !important; }
+.source-icon img { width: 32px; height: 32px; }
+.empty-icon { border: 0; border-radius: 0; background: transparent; width: 44px; height: 44px; }
+.timeline-marker svg { border: 0; }
+
+/* 次要按鈕改文字式（圈選類 allocation/quick-rate/模式鈕保留邊框） */
+.step-button.secondary, .plan-comparison button:not(.comparison-heading > button) {
+  border: 0; background: transparent; color: var(--accent); padding: 0 6px;
+}
+.investment-page button { border-color: var(--line-strong); }
+.investment-result-jump button, .investment-handoff > button { border: 0; background: transparent; color: var(--accent); padding: 9px 2px; }
+
+@media print {
+  .result-overview, .metric-card, .result-section, .plan-comparison { border: 0 !important; }
+}
+.quick-intro .quick-headline { font-size: 28px; }
+@media (max-width: 820px) { .mode-toggle { margin: 14px 16px 0; } }
+@media (max-width: 560px) {
+  .quick-calc .field-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 24px; }
+  .quick-calc .field-control input { font-size: 19px; }
+}
+button.investment-result-jump { border: 0; background: transparent; color: var(--accent); padding: 9px 2px; min-height: 44px; }

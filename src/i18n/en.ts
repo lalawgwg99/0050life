@@ -710,10 +710,15 @@ export const en: Strings = {
       returnHigh: "This return assumption is well above long-term market averages, so results will look optimistic.",
       returnNegative: "A negative return means your assets shrink every year."
     },
-    depleted: (age: string) => `Assets run out at about age ${age}`,
+    depletedParts: (age: string): [string, string, string] => ["Assets run out at about age ", age, ""],
     depletedSub: (money: string) => `About ${money} at retirement (in today's money)`,
-    ok: (age: string) => `Savings last until age ${age}`,
+    okParts: (age: string): [string, string, string] => ["Savings last until age ", age, ""],
     okSub: (money: string) => `Estimated surplus ${money} (in today's money)`,
+    timelineNow: "Now",
+    timelineRetire: (money: string) => `Retire with about ${money}`,
+    legendSave: (years: string) => `Saving ${years} yrs`,
+    legendSpend: (years: string) => `Spending ${years} yrs`,
+    legendAfter: (age: string) => `Short after ${age}`,
     expand: "Fine-tune with full inputs",
     expandNote: "Carries these 6 numbers into the full form. Rent and medical amounts already in the full form are kept and split out of living expenses, so the total stays the same.",
     footnote: "Quick calc covers only your own investments, excluding labor insurance, labor pension, national pension and part-time income. This is an estimate, not a guaranteed return."

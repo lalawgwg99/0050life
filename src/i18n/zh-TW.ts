@@ -708,10 +708,15 @@ export const zhTW = {
       returnHigh: "這個報酬假設比長期市場平均高很多，結果會偏樂觀。",
       returnNegative: "報酬填負數，代表資產會逐年縮水。"
     },
-    depleted: (age: string) => `資產約在 ${age} 歲用完`,
+    depletedParts: (age: string): [string, string, string] => ["資產約在 ", age, " 歲用完"],
     depletedSub: (money: string) => `退休時約有 ${money}（用今天的錢算）`,
-    ok: (age: string) => `準備金可撐到 ${age} 歲`,
+    okParts: (age: string): [string, string, string] => ["準備金可撐到 ", age, " 歲"],
     okSub: (money: string) => `預估結餘 ${money}（用今天的錢算）`,
+    timelineNow: "現在",
+    timelineRetire: (money: string) => `退休，約有 ${money}`,
+    legendSave: (years: string) => `存錢期 ${years} 年`,
+    legendSpend: (years: string) => `花錢期 ${years} 年`,
+    legendAfter: (age: string) => `${age} 歲後不足`,
     expand: "用完整參數微調",
     expandNote: "會把這 6 個數字帶入完整表單；房租、醫療若已在完整表單填過，會保留並從生活費分開列，總花費不變。",
     footnote: "快算版只計算自己的投資儲蓄，不含勞保、勞退、國民年金與兼職收入；這是估算，不是保證報酬。"

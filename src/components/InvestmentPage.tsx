@@ -43,9 +43,9 @@ export function InvestmentPage({ input, onImport }: { input: PlanningInput; onIm
         <label className="investment-field">{it.nameLabel}<input value={h.name} onChange={e => setHoldings(holdings.map((item, i) => i === index ? { ...item, name: e.target.value } : item))} /></label>
         {([["valueNow", it.valueNow, 1000], ["monthlyContributionToday", it.monthly, 1000], ["grossReturnRate", it.returnAssumption, 0.5] ] as const).map(([key, label, step]) => <div key={key}>{field(label, h[key] * (key === "grossReturnRate" ? 100 : 1), value => setHoldings(holdings.map((item, i) => i === index ? { ...item, [key]: value / (key === "grossReturnRate" ? 100 : 1) } : item)), step)}</div>)}
         <details><summary>{it.feeSummary}</summary>{field(it.yearlyFee, h.feeRate * 100, value => setHoldings(holdings.map((item, i) => i === index ? { ...item, feeRate: value / 100 } : item)), 0.1)}<p>{it.feeNote}</p></details>
-        {holdings.length > 1 && <button type="button" onClick={() => setHoldings(holdings.filter((_, i) => i !== index))}>{it.removeHolding}</button>}
+        {holdings.length > 1 && <button type="button" className="add-holding" onClick={() => setHoldings(holdings.filter((_, i) => i !== index))}>{it.removeHolding}</button>}
       </fieldset>)}
-      <button type="button" onClick={() => setHoldings([...holdings, { id: crypto.randomUUID(), name: it.newHoldingName, valueNow: 0, monthlyContributionToday: 0, grossReturnRate: 0.05, feeRate: 0 }])}>{it.addHolding}</button>
+      <button type="button" className="add-holding" onClick={() => setHoldings([...holdings, { id: crypto.randomUUID(), name: it.newHoldingName, valueNow: 0, monthlyContributionToday: 0, grossReturnRate: 0.05, feeRate: 0 }])}>{it.addHolding}</button>
       <details className="result-details"><summary>{it.adjustSummary}</summary>
         {field(it.inflation, inflation * 100, value => setInflation(value / 100), 0.5)}
         {field(it.growth, growth * 100, value => setGrowth(value / 100), 0.5)}
@@ -56,7 +56,7 @@ export function InvestmentPage({ input, onImport }: { input: PlanningInput; onIm
     </section><section id="investment-result" aria-label={it.resultLabel} aria-live="polite">
       {"error" in calculation ? <p role="alert">{calculation.error}</p> : <>
         <div className="investment-answer"><span>{it.answerPrefix(years)}</span><h2>{formatMoney(calculation.result.final.today)}</h2><p>{it.answerNote}</p>
-          {calculation.monthly !== null && <><p><strong>{it.reachTarget(formatMoney(calculation.monthly))}</strong><br />{it.reachTargetNote}</p><button type="button" onClick={() => setHoldings(calculation.suggested!)}>{it.applySuggestion}</button><p>{it.applySuggestionNote}</p></>}
+          {calculation.monthly !== null && <><p><strong>{it.reachTarget(formatMoney(calculation.monthly))}</strong><br />{it.reachTargetNote}</p><button type="button" className="add-holding" onClick={() => setHoldings(calculation.suggested!)}>{it.applySuggestion}</button><p>{it.applySuggestionNote}</p></>}
           {mode === "draw" && <p>{calculation.result.depletedMonth === null ? it.drawOk : it.drawShort(calculation.result.depletedMonth)}</p>}
         </div>
         <h2>{it.scenarioTitle}</h2><div className="investment-scenarios">{calculation.scenarios.map((s, i) => <article key={i}><span>{[it.scenarioLow, it.scenarioBase, it.scenarioHigh][i]}</span><strong>{formatMoney(s.final.today)}</strong>{mode === "draw" && <small>{s.depletedMonth ? it.scenarioDrawShort(s.depletedMonth) : it.scenarioDrawOk}</small>}</article>)}</div>
