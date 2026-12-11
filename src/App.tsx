@@ -315,7 +315,7 @@ export default function App() {
       <footer className="app-footer">
         <strong>{t.app.brandTitle}｜{t.app.brandSubtitle}</strong>
         <a href="/blog/index.html">{t.app.blog}</a>
-        <a href="mailto:mumu9988@muse.ai">{t.app.contact}</a>
+        <a href="mailto:mumu9988@muse.ai">{t.app.contact} mumu9988@muse.ai</a>
         <span>{t.app.footerNote}</span>
       </footer>
     </div>
