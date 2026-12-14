@@ -1,0 +1,4 @@
+# NestEgg 整合進 TaiCalc 改名「退休規劃」（2026-12-15）：首頁跳轉新址；部落格文章先保留不轉
+/ https://taicalc.com/tools/retirement-planning 301
+/index.html https://taicalc.com/tools/retirement-planning 301
+/index.vite.html https://taicalc.com/tools/retirement-planning 301
